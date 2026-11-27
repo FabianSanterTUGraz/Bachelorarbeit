@@ -3,10 +3,10 @@
 #include <string>
 #include <vector>
 
-#include "include/AnomalyDetection.h"
+#include "AnomalyDetection.c"
 
-void writeData(const std::string& filePath, double* outX,
-               double* outY, int fingerPrintSize, bool append = true)
+void writeData(std::string &filePath, double *outX,
+               double *outY, int fingerPrintSize, bool append = true)
 {
     std::ofstream file;
     if (append)
@@ -33,41 +33,45 @@ void writeData(const std::string& filePath, double* outX,
     file.close();
 }
 
-int main(int argc, char* argv[])
+int main(int argc, char *argv[])
 {
     std::cout << "Real time anomaly detection...." << std::endl;
     if (argc < 4)
     {
-        std::cerr << "Faulty usage pass parameter as followed: anomaly_detection <dimensions> <windowSize> <inputName>" << std::endl;
+        std::cerr << "Faulty usage please pass parameter as followed: anomaly_detection <dimensions> <windowSize> <inputName>" << std::endl;
         return 1;
     }
 
-    const int dimensions = std::stoi(argv[1]); // number of embedding dimensions
-    const int windowSize = std::stoi(argv[2]); // length of the sliding window buffer
+    // number of embedding dimensions
+    int dimensions = std::stoi(argv[1]);
+    // length of the sliding window buffer
+    int windowSize = std::stoi(argv[2]);
     std::string fileInput = argv[3];
-    std::string absolutePath = "data/" + fileInput + ".csv";  //The data which will be plotted has to be in an Data folder in the same subdirectory as where the script is called.
+
+    // The data which will be plotted has to be in an Data folder in the same subdirectory as where the script is called.
+    std::string absolutePath = "data/" + fileInput + ".csv";
     std::string line;
 
     int fingerPrintSize = windowSize - dimensions + 1;
 
-    //
-    double* slidingWindow       = new double[windowSize]();
-    //
-    double* tde                 = new double[dimensions]();
-    //
-    double* runningMean         = new double[dimensions]();
-    //
-    double* runningScatter      = new double[(size_t)dimensions * dimensions]();
-    //
-    double* principalComponent1 = new double[dimensions]();
-    //
-    double* principalComponent2 = new double[dimensions]();
-    //
-    double* outX                = new double[fingerPrintSize]();
-    //
-    double* outY                = new double[fingerPrintSize]();
+    // last W samples of the stream
+    double *slidingWindow = new double[windowSize]();
+    // embedding vector of length d (centered after each update)
+    double *tde = new double[dimensions]();
+    // mean vector on all embedding vectors currently in the window
+    double *runningMean = new double[dimensions]();
+    // dxd scatter matrix of the current window
+    double *runningScatter = new double[(size_t)dimensions * dimensions]();
+    // first principal component (direction of largest variance)
+    double *principalComponent1 = new double[dimensions]();
+    // second principal component (orthogonal to the first principal component)
+    double *principalComponent2 = new double[dimensions]();
+    // x coordinates of the fingerprint
+    double *outX = new double[fingerPrintSize]();
+    // y coordinates of the fingerprint
+    double *outY = new double[fingerPrintSize]();
 
-    //
+    // starting the subspace iteration with the first two unit vectors
     principalComponent1[0] = 1.0;
     principalComponent2[1] = 1.0;
 
@@ -75,18 +79,19 @@ int main(int argc, char* argv[])
     bool append = false;
 
     std::ifstream dataStream(absolutePath);
-    if(!dataStream.is_open())
+    if (!dataStream.is_open())
     {
         std::cout << "Error could not open file!\n";
+        return -1;
     }
 
-    while (std::getline(dataStream,line))
+    while (std::getline(dataStream, line))
     {
         double value = std::stod(line);
 
-        if (updateStreamingPca(value, tde, slidingWindow, runningMean, runningScatter,principalComponent1,
-                                principalComponent2, windowSize, dimensions,
-                                outX, outY) == 0)
+        if (updateStreamingPca(value, tde, slidingWindow, runningMean, runningScatter, principalComponent1,
+                               principalComponent2, windowSize, dimensions,
+                               outX, outY) == 0)
         {
             writeData(outputPath, outX, outY, fingerPrintSize, append);
             append = true;

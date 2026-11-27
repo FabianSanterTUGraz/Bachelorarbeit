@@ -1,38 +1,37 @@
 #include "../include/AnomalyDetection.h"
 
-// Main api call
-static int counter = 0;
+static int subspaceCounter = 0;
 static int fingerPrintCounter = 0;
 
-int updateStreamingPca(double newValue, double* tde, double* slidingWindow, double* runningMean,
-                        double* runningScatter,double* principalComponent1, double* principalComponent2,
-                        int windowSize, int dimensions, double* outX, double* outY)
+int updateStreamingPca(double newValue, double *tde, double *slidingWindow, double *runningMean,
+                       double *runningScatter, double *principalComponent1, double *principalComponent2,
+                       int windowSize, int dimensions, double *outX, double *outY)
 {
     fingerPrintCounter++;
-    if (PCA(runningMean, runningScatter,tde, slidingWindow, dimensions, windowSize, newValue) == 1)
+    if (PCA(runningMean, runningScatter, tde, slidingWindow, dimensions, windowSize, newValue) == 1)
     {
         return 1;
     }
 
-    if(counter > 200)
+    if (subspaceCounter > 200)
     {
-        counter = 0;
+        subspaceCounter = 0;
         subspaceIteration(runningScatter, dimensions, principalComponent1, principalComponent2);
     }
-    counter++;
+    subspaceCounter++;
 
     if (fingerPrintCounter == windowSize)
     {
         fingerPrintCounter = 0;
         projectWindow(slidingWindow, runningMean, principalComponent1, principalComponent2,
-                             windowSize, dimensions, outX, outY);
+                      windowSize, dimensions, outX, outY);
         return 0;
     }
 
     return 1;
 }
 
-void slideWindow(double* slidingWindow, int size, double value)
+void slideWindow(double *slidingWindow, int size, double value)
 {
     for (int i = 0; i < size - 1; i++)
     {
@@ -41,7 +40,7 @@ void slideWindow(double* slidingWindow, int size, double value)
     slidingWindow[size - 1] = value;
 }
 
-void embedding(double* slidingWindow, int indexNewestValue, int dimensions, double* tde)
+void embedding(double *slidingWindow, int indexNewestValue, int dimensions, double *tde)
 {
     for (int i = 0; i < dimensions; i++)
     {
@@ -57,19 +56,18 @@ data varies the most.
 q1: Point along the absolute axis of the data cloud. 1st principal component
 q2: Point along the second longest axis while staying strictly 90 degree to the fist component.
 */
-
-void subspaceIteration(const double* runningCov, int dim, double* q1, double* q2)
+void subspaceIteration(double *runningCov, int dim, double *q1, double *q2)
 {
-    //for later comparison between the original directions and the resulting point
+    // for later comparison between the original directions and the resulting point
     //(to ensure that the orientation is locked)
     double q1_old[dim];
     double q2_old[dim];
 
-    copyArray(q1,q1_old,dim);
-    copyArray(q2,q2_old,dim);
+    copyArray(q1, q1_old, dim);
+    copyArray(q2, q2_old, dim);
 
     // Z = C * Q
-    //if a random vector is multiplied by C the matrix rotates and stretches toward
+    // if a random vector is multiplied by C the matrix rotates and stretches toward
     // the direction of maximum variance (largest eigenvector)
     double z1[dim];
     double z2[dim];
@@ -80,15 +78,13 @@ void subspaceIteration(const double* runningCov, int dim, double* q1, double* q2
         z2[i] = 0.0;
         for (int j = 0; j < dim; j++)
         {
-            double C = runningCov[indexAccessHelper(i,j,dim)];
+            double C = runningCov[indexAccessHelper(i, j, dim)];
             z1[i] += C * q1[j];
             z2[i] += C * q2[j];
         }
     }
-    //after the stretching and rotating the length is not equal to 1 anymore
-    // additionaly c pulls everything toward the first principle component
 
-    //1.0 Normalize the first pc by dividing z1 by its length
+    // 1.0 Normalize the first pc by dividing z1 by its length
     double norm1 = sqrt(dotProduct(z1, z1, dim));
     if (norm1 > 1e-5)
     {
@@ -98,39 +94,45 @@ void subspaceIteration(const double* runningCov, int dim, double* q1, double* q2
         }
     }
 
-    //force z2 to be 90 degree onto z1
+    // force z2 to be 90 degree onto z1
     double proj = dotProduct(q1, z2, dim);
-    for (int i = 0; i < dim; i++) z2[i] -= proj * q1[i];
+    for (int i = 0; i < dim; i++)
+        z2[i] -= proj * q1[i];
 
-    //normalization of q2
+    // normalization of q2
     double norm2 = sqrt(dotProduct(z2, z2, dim));
     if (norm2 > 1e-5)
     {
-        for (int i = 0; i < dim; i++) {
+        for (int i = 0; i < dim; i++)
+        {
             q2[i] = z2[i] / norm2;
         }
     }
 
     // compare with original directions to lock the orientation
-    if (dotProduct(q1, q1_old, dim) < 0.0) {
-        for (int i = 0; i < dim; i++) q1[i] = -q1[i];
+    if (dotProduct(q1, q1_old, dim) < 0.0)
+    {
+        for (int i = 0; i < dim; i++)
+            q1[i] = -q1[i];
     }
-    if (dotProduct(q2, q2_old, dim) < 0.0) {
-        for (int i = 0; i < dim; i++) q2[i] = -q2[i];
+    if (dotProduct(q2, q2_old, dim) < 0.0)
+    {
+        for (int i = 0; i < dim; i++)
+            q2[i] = -q2[i];
     }
 }
 
-int PCA(double* runningMean, double* runningScatter,double* tde, double* slidingWindow, int dimensions,
+int PCA(double *runningMean, double *runningScatter, double *tde, double *slidingWindow, int dimensions,
         int windowSize, double newValue)
 {
-    static int sampleCount = 0; // reusing in C++/Java frage wichtig static
+    static int sampleCount = 0;
 
     bool isWindowFull = (sampleCount >= windowSize);
 
     double tdeOldRaw[dimensions];
     double tdeOldCentered[dimensions];
-    double* oldCenteredAddress = NULL;
-    double* oldRawAddress = NULL;
+    double *oldCenteredAddress = NULL;
+    double *oldRawAddress = NULL;
 
     if (isWindowFull)
     {
@@ -142,7 +144,7 @@ int PCA(double* runningMean, double* runningScatter,double* tde, double* sliding
 
     slideWindow(slidingWindow, windowSize, newValue);
 
-    if(sampleCount <= windowSize)
+    if (sampleCount <= windowSize)
     {
         sampleCount++;
     }
@@ -152,17 +154,18 @@ int PCA(double* runningMean, double* runningScatter,double* tde, double* sliding
         return 1;
     }
 
-    int sampleSize = isWindowFull ? (windowSize - dimensions + 1) : sampleCount - dimensions + 1 ;
+    int sampleSize = isWindowFull ? (windowSize - dimensions + 1) : sampleCount - dimensions + 1;
 
     embedding(slidingWindow, windowSize - 1, dimensions, tde);
 
     double tdeCenteredOldMean[dimensions];
-    centerData(runningMean,tde,tdeCenteredOldMean,dimensions);
+    centerData(runningMean, tde, tdeCenteredOldMean, dimensions);
 
     updateMean(runningMean, dimensions, sampleSize, tde, oldRawAddress);
     centerData(runningMean, tde, tde, dimensions);
 
-    if (isWindowFull) {
+    if (isWindowFull)
+    {
         double oldCenteredNewMean[dimensions];
         centerData(runningMean, tdeOldRaw, oldCenteredNewMean, dimensions);
         slideScatter(runningScatter, dimensions, tdeCenteredOldMean, tde, oldCenteredAddress, oldCenteredNewMean);
@@ -175,7 +178,7 @@ int PCA(double* runningMean, double* runningScatter,double* tde, double* sliding
     return 0;
 }
 
-void updateMean(double* runningMean, int dimensions, int sampleSize, const double* newEmbedded, const double* oldEmbedded)
+void updateMean(double *runningMean, int dimensions, int sampleSize, double *newEmbedded, double *oldEmbedded)
 {
     for (int i = 0; i < dimensions; i++)
     {
@@ -192,7 +195,7 @@ void updateMean(double* runningMean, int dimensions, int sampleSize, const doubl
     }
 }
 
-void centerData(double* mean, double* tdeIn, double* tdeOut, int dimensions)
+void centerData(double *mean, double *tdeIn, double *tdeOut, int dimensions)
 {
     for (int i = 0; i < dimensions; i++)
     {
@@ -200,7 +203,7 @@ void centerData(double* mean, double* tdeIn, double* tdeOut, int dimensions)
     }
 }
 
-void copyArray(double* inputArray, double* outputArray, int dimensions)
+void copyArray(double *inputArray, double *outputArray, int dimensions)
 {
     for (int i = 0; i < dimensions; i++)
     {
@@ -213,8 +216,8 @@ int indexAccessHelper(int row, int column, int dimensions)
     return (row * dimensions) + column;
 }
 
-void updateCovarianceIncremental(double* runningScatter, int dimensions,
-                                  const double* deltaOld, const double* deltaNew)
+void updateCovarianceIncremental(double *runningScatter, int dimensions,
+                                 double *deltaOld, double *deltaNew)
 {
     for (int i = 0; i < dimensions; i++)
     {
@@ -226,8 +229,7 @@ void updateCovarianceIncremental(double* runningScatter, int dimensions,
     }
 }
 
-
-double dotProduct(const double* v1, const double* v2, int dim)
+double dotProduct(double *v1, double *v2, int dim)
 {
     double sum = 0.0;
     for (int i = 0; i < dim; i++)
@@ -238,9 +240,9 @@ double dotProduct(const double* v1, const double* v2, int dim)
 }
 
 // add the new vector and remove the old one in ONE pass over the scatter matrix
-void slideScatter(double* runningScatter, int dimensions,
-                  const double* newCenteredOldMean, const double* newCenteredNewMean,
-                  const double* oldCenteredOldMean, const double* oldCenteredNewMean)
+void slideScatter(double *runningScatter, int dimensions,
+                  double *newCenteredOldMean, double *newCenteredNewMean,
+                  double *oldCenteredOldMean, double *oldCenteredNewMean)
 {
     for (int i = 0; i < dimensions; i++)
     {
@@ -253,15 +255,15 @@ void slideScatter(double* runningScatter, int dimensions,
     }
 }
 
-int projectWindow(double* slidingWindow, double* runningMean, double* q1, double* q2,
-                  int windowSize, int dimensions, double* outX, double* outY)
+int projectWindow(double *slidingWindow, double *runningMean, double *q1, double *q2,
+                  int windowSize, int dimensions, double *outX, double *outY)
 {
     int count = windowSize - dimensions + 1;
     double centered[dimensions];
 
     for (int k = 0; k < count; k++)
     {
-        embedding(slidingWindow, dimensions - 1 + k, dimensions, centered);  // vector k
+        embedding(slidingWindow, dimensions - 1 + k, dimensions, centered); // vector k
         centerData(runningMean, centered, centered, dimensions);
         outX[k] = dotProduct(centered, q1, dimensions);
         outY[k] = dotProduct(centered, q2, dimensions);
