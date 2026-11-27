@@ -1,5 +1,5 @@
 \subsection{Time delay embedding}
-It is the technique for reconstructing the underlying dynamics of the time series by transforming a signal into a higher order dimensional state space representation. The time delay embedding vector is defined as: 
+The time delay embedding maps the signals to vectors.  
 \begin{equation}
 \mathbf{z}_t = \begin{bmatrix}
 x_t \\
@@ -10,9 +10,16 @@ x_{t-(d-1)\tau}
 \end{bmatrix} 
 \label{eq:tde_definition}
 \end{equation}
-In a sliding window implantation of length $W$(the buffer window size),the time-delay embedding vector $x_t \in R^d$ of dimension $d$ is extracted from the last element of the current window. Because the index offsets defining each embedding dimensions remain constant across iterations, they can be pre-calculated during initialization according to:
+In this thesis a fixed size $\tau$ is used to simplify embedding vectors and to calculate with $d$ consecutive samples. Two successive vectors therefore share $d - 1$ values which results that a window of $W$ samples contains 
 \begin{equation}
-\text{index}_i = (W - 1) - i \cdot \tau, \quad i = 0, 1, \ldots, d-1
-\label{eq:tde_indices}
+    N = W - d + 1
 \end{equation}
-The values from the sliding window into the time delay embedding vector get mapped with this $index_i$ mapping. 
+embedding vectors. The embedding vector which ends at the position of the newest value. 
+\lstinputlisting[
+  language=C,
+  caption={Reading the embedding vector that ends at position \texttt{indexNewestValue} of the
+  sliding window.},
+  label={lst:embedding},
+  firstnumber=44, firstline=44, lastline=50
+]{content/codebase/AnomalyDetection.c}
+ 

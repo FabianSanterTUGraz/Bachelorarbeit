@@ -1,17 +1,24 @@
 \subsection{Mean computation and centering}
-Before actual applying principal component analysis, the time delay embedding vectors must be centered by subtracting the mean. In the online scenarios, computing the mean raises the challenge that as new observations $k + 1$ continuously arrive, older observations become  irrelevant. The algorithm must therefore be capable to efficiently updating the mean as the sliding window advances.
-Given a sliding window buffer of fixed capacity $W$, the running mean vector $\mu_t \in R^d$ across the $d$ embedding dimensions at iteration $t$ is calculated over the $N$ currently valid embedded vectors ($N \le W - (d - 1)\tau$):
+Before applying principal component analysis the embedding vectors have to be centered which means that the mean is subtracted from them. In a continuous data stream this introduces new challenges because this mean is not stationary but adaptive along the computation. Recomputing it again from all vectors in the window would be wasted computational time. Instead the mean has to be updated step by step.
+The mean vector $\mu$ of the window is the average of the
+embedding vectors that are currently part of the window:
 \begin{equation}
     \boldsymbol{\mu}_t = \frac{1}{N} \sum_{i=1}^{N} \mathbf{x}_i
     \label{eq:tde_mean}
 \end{equation}
-When new scalar stream samples $x_{new}$ arrive, a new embedded vector is formed at the window tail. 
-Once the window is initially full, the oldest embedded vector $x_{old}$ is discarded, allowing the running mean to update incrementally in $O(d)$ time:
+How to update the mean depends on the factor wether the window is already full. When starting the calculation the window is not full yet and every new embedding vector is simply added to the overall sum. The number of vectors grows with each step and the mean is updated as
+\begin{equation}
+    \boldsymbol{\mu}_n = \boldsymbol{\mu}_{n-1} + \frac{\mathbf{v}_n - \boldsymbol{\mu}_{n-1}}{n} .
+    \label{eq:mean_filling}
+\end{equation}
+Since each embedding vector includes d consecutive samples the first vector ends at position $d -1$ of the current window and the last vector ends at position $W - 1$ this reveals that a window of size $W$ has to contain $N = W - d + 1$ embedding vectors.
+Every incoming vector replaces the oldest one which means that the mean only has to be corrected by the difference between the two:
 \begin{equation}
 \mu_{t+1} = \mu_t + \frac{x_{new} - x_{old}}{N}
 \label{eq:mean_update}
 \end{equation}
-Once the running mean is established it can be assessed across different functions only then the time delay embedding vector is centered 
+In both cases, full window and still filling window, passing over the $d$ entries of the vectors is sufficient to calculate the mean.
+Once the running mean is established it is assessed across different functions only then the time delay embedding vector is centered 
 \begin{equation}
 \tilde{\mathbf{z}}_t = \mathbf{z}_t - \boldsymbol{\mu} = 
 \begin{bmatrix}
