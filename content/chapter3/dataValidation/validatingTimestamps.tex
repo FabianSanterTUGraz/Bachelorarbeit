@@ -1,11 +1,11 @@
 \subsection{Sampling Interval ($\Delta$t)}
-Consistent sampling intervals are important factors in time series data. Large time jumps between consecutive consecutive measurements can introduce artificial anomalies. Therefore the dataset was validated by calculating the time differences between consecutive timestamps. 
+Consistent sampling intervals is a key requirement in time series data. Large time jumps between consecutive consecutive measurements can introduce artificial anomalies. Therefore the dataset where validated by calculating the time differences between consecutive timestamps. 
 The interval $\Delta t$ was calculated as : \\
 \begin{equation}
     \Delta t_n = t_n - t_{n-1}, \qquad n = 2, \dots, N,
 \end{equation}
-Where $t_n$ is the time stamp of the file at time $n$ and $N$ is the number of files of a test run.
-Using Python's NumPy min and max functions, the minimum and maximum $\Delta t$ were computed for each dataset. 
+Where $t_n$ is the time stamp of the file at time $n$ and $N$ is the number of files of a single test run.
+For each run, the median, standard deviation, mean, minimum and maximum of all  $\Delta t_n$ where computed.
 \begin{table}[H]
     \centering
     \begin{tabular}{|l|r|r|r|}
@@ -23,8 +23,8 @@ Using Python's NumPy min and max functions, the minimum and maximum $\Delta t$ w
         \hline
     \end{tabular}
     \caption{Statistics of the intervals $\Delta t$ between consecutive data files for the
-    three test runs of the dataset.}
+    three test runs of the datasets.}
     \label{tab:samplingIntervals}
 \end{table}
-All files contain 20,480 data points which means that the sampling within a file is consistent in all three test runs. The duration of the experiments varies with the longest test running for nearly 45 days and the shortest under 7 days. The median interval over all test runs is 10 minutes. In test 2 each interval is equal leading to an standard deviation of zero. In test 1 and 3 the mean and standard deviation are dominated by a few longer pauses in the experiment (caused by the resumption of the experiment in the next working day) the longest lasting about 6 days in test 1 and 7.5 hours in test 3. 
-Considering that each file is processed as one window these irregularities do not affect the calculation of a single fingerprint if there are gaps in the dataset means that no fingerprint exists for that period of time.
+All files contain 20,480 data points which means that the sampling within a file is consistent in all three test runs. The duration of the experiments varies with the longest test running for nearly 45 days and the shortest under 7 days. The median interval over all test runs is 10 minutes. In test 2 each interval is equal leading to an standard deviation of zero. In test 1 and 3 the mean and standard deviation are dominated by a few longer pauses in the experiment (caused by the resumption of the experiment in the next working day) the longest lasting about 6 days in test 1 and 7.5 hours in test 3. Test 1 also contains some intervals shorter than 10 minutes, down to 13 seconds. \\
+These irregularities do not affect a single fingerprint as long as the window has the length of one file (20,480 data points) because then every window contains exactly one snapshot. Fingerprints do not exist for a period if there is a gap in the recording. However if the window size is chosen larger than the file size jumps are included into the calculation.  

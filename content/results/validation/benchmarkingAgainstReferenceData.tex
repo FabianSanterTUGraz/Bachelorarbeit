@@ -1,6 +1,8 @@
 \subsection{Benchmarking against Reference Data}
 \label{section:Against reference data}
-To validate the implementation the tutorial by \cite{CheckForCorectness} is used as a reference, as it provides a full computation of an principal component analysis based on a small, deterministic dataset with 10 entries. The output of the incremental principal component analysis is compared step by step against the values reported in this reference. The sliding window is configured to span the entire input dataset $w = 10$ and the embedding dimension is set to $d =2$ corresponding to the two-dimensional input data additionally the time delay is set to $\tau = 0$ since the reference example does not involve any temporal lag. Since the incremental implementation is a single function which has an input and output and gives no intermediate results each part of the calculation has to be checked on its own which results are stored and then directly compared to the reference solutions.
+The section \ref{section:VisualComparison} shows that the streaming approach produces the same fingerprint as the offline reference but it does not show wether the values are actually computed correctly. To validate the implementation numerically the tutorial by \cite{CheckForCorectness} is used as a reference, as it provides a full computation of an principal component analysis based on a small and deterministic dataset with ten entries, including all intermediate steps. \\
+Since this dataset is not a time series the main API call cannot be applied directly to it. The reference points are two dimensional which means that the embedding is bypassed and every data point is used directly as a single vector. Additionally to check the intermediate results the individual building blocks of the core algorithm are called directly in the same order as they are called in the main routine. \\
+In the first part all then data points are summed up in the filling phase to ensure that the window spans over the entire dataset. Table \ref{tab:CheckMeanCov} compares the resulting mean vector and covariance matrix with the reference. 
 \begin{table}[H]
     \centering
     \begin{tabular}{lrrr}
@@ -15,10 +17,10 @@ To validate the implementation the tutorial by \cite{CheckForCorectness} is used
         $C_{22}$          & 0.716555556 & 0.716555556 & $4.44 \times 10^{-10}$ \\
         \bottomrule
     \end{tabular}
-    \caption{Mean vector and covariance matrix computed in the filling phase by the incremental compared to the reference values of \citet{CheckForCorectness}.}
+    \caption{Mean vector and covariance matrix after compared with the reference values of \citet{CheckForCorectness}.}
     \label{tab:CheckMeanCov}
 \end{table}
-
+Since the dataset is far too small for one subspace iteration step per sample to converge the subspace iteration is called 200 times to the final scatter matrix. Table~\ref{tab:CheckEigenvectors} compares the resulting principal components with the eigenvectors of the reference.
 \begin{table}[H]
     \centering
     \begin{tabular}{lrrr}
@@ -35,7 +37,7 @@ To validate the implementation the tutorial by \cite{CheckForCorectness} is used
     eigenvectors of \citet{CheckForCorectness}}
     \label{tab:CheckEigenvectors}
 \end{table}
-
+The centered data points are projected onto the two principal components and copmpared with the transformed data of the reference calculation (Table~\ref{tab:checkScores}).
 \begin{table}[H]
     \centering
     \begin{tabular}{rrrrrr}
@@ -57,10 +59,12 @@ To validate the implementation the tutorial by \cite{CheckForCorectness} is used
         \bottomrule
     \end{tabular}
     \caption{Projection of centered data points onto the two principal components,
-    compared with the transformed data of \citet{smith2002}.}
+    compared with the transformed data of \citet{CheckForCorectness}.}
     \label{tab:checkScores}
 \end{table}
 
+All values agree with the references. The remaining differences are caused by the reference itself whose values are given with nine decimal places. A computation with a higher precision than double would not improve more accurate results all differences between $10^{-5}$ and $10^{-10}$ are therefore acceptable. \\
+In the second part the sliding phases are validated which where not used in the reference. A window of five data points slides over ten data points for example points 1 to 5 are added in the filling phase after each iteration every new point replaces the oldest one with the updated value of the scatter matrix. After each step the mean vector and covariance matrix are compared with the direct computation over exactly five points which are currently in the window.
 \begin{table}[H]
     \centering
     \begin{tabular}{lrr}
@@ -75,9 +79,7 @@ To validate the implementation the tutorial by \cite{CheckForCorectness} is used
         6--10 & $4.44 \times 10^{-16}$ & $5.00 \times 10^{-16}$ \\
         \bottomrule
     \end{tabular}
-    \caption{Window of five points slides over the reference dataset with the maximum difference of the mean vector and covariance matrix compared with a direct computation over the points in the window.}
+    \caption{Maximum difference of mean vector and covariance matrix between the update in the sliding window and a direct computation over the five points currently inside the window.}
     \label{tab:smithSliding}
 \end{table}
-
-// dazu schreiben ,dass man im grunde keine genaueren werte mit longs bekommen kann zwischen 10 hoch -5 und 10hoch -9 ist aktzeptabel
-//vis datensätzte und https://github.com/OliverHennhoefer/awesome-ts-anomaly-detection-datasets
+All differences are insignificant. Since both computation use the same input values this shows that adding new vectors and removing the oldest ones from the scatter matrix produces the same result as a full computation from scratch would.

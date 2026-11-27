@@ -1,12 +1,11 @@
 \subsection{Sliding window with streaming data}
 \label{section:SlidingWindowWithStreamingData}
-To process continuous time-series streams in real time, a sliding window of fixed capacity $N_{\text{window}}$ is maintained in memory. As the data stream reads in new values, the sliding window buffer is updated incrementally.\\ \\
+The core computation only keeps the most recent window size $W$ samples of the stream in  dedicated sliding window which is effectively represented as an flat array of fixed size $W$. Each new incoming value shifts the content of the window by one position where the oldest sample at index 0 is discarded and the new value is written to the last index $W-1$. This implies that the window size directly influences how much of the history of the signal is used for one single fingerprint calculation.  
 \lstinputlisting[
   language=C,
   caption={Sliding the observation window as incoming data accumulates.},
   label={src:linregressionalgorithm},
-  firstnumber=21,
-  firstline=21,
-  lastline=28
+  firstnumber=35,
+  firstline=35,
+  lastline=42
 ]{content/codebase/AnomalyDetection.c}
-During each iteration of the main loop, the window state is shifted to the right by one position via \texttt{slideWindow()}, forgetting the oldest sample at index 0 and appending the newest stream value to the terminal index $N_{\text{window}} - 1$. Adjusting the window size parameter directly controls the historical sample memory, allowing straightforward evaluation of parameter sensitivity on time delay embedding and covariance stability.

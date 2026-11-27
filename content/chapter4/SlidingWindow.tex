@@ -1,3 +1,12 @@
 \section{Sliding Window Implementation}
-\input{content/chapter4/slidingWindow/DataStructure}
-\input{content/chapter4/slidingWindow/example}
+\label{section:slidingWindow}
+The sliding window keeps the most recent $W$ samples of the stream. It is a one dimensional array of fixed length $W$ which is allocated by the calling program and passed to the core algorithm with each call. Each new sample moves the window forward by one position which means that the oldest sample is discarded all other samples are pushed one position to the left and the new sample is written to the last position of the array. Sequential windows overlap in each sample except one the memory needed for the window stays stable no matter how long the stream runs. 
+\\
+Figure \ref{fig:sliding-window} shows this behavior with a window of size $W = 5$ with the input of values 1 to 7. In the first iteration the window contains the values $[1,2,3,4,5]$. When the next signal arrives the oldest value is discarded and the window contains the next signal and the window contains $[2,3,4,5,6]$ finally after the last incoming value the window contains after the third iteration the values $[3,4,5,6,7]$.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\textwidth]{figures/slidingWindowRepresentation.jpg}
+    \caption{Example of a sliding window with n being the the iteration number.}
+    \label{fig:sliding-window}
+\end{figure}
+This operation is one of the more consuming operation in the routine and could be optimized by using another data structure. There are many other options to use in this context for example a linked list or ring buffer could be used. This optimization is left open for future work.

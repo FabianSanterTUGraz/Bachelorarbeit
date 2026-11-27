@@ -1,13 +1,13 @@
 \subsection{Data Containers}
 \label{section:dataContainers}
-git Unlike programming languages which use automatic garbage collection (such as Java), dynamic memory management in C/C++ requires allocation strategies to eliminate memory fragmentation and buffer overflows. In consequent primary data variables are pre-allocated to the functions stack before the main API calls.
+git Unlike programming languages which use automatic garbage collection (such as Java), dynamic memory management in C/C++ requires allocation strategies to eliminate memory fragmentation and buffer overflows. In consequent primary data variables are pre-allocated to the heap before the main API call.
 \lstinputlisting[
   language=C,
   caption={All variables needed to call the algorythm},
   label={src:linregressionalgorithm},
-  firstnumber=44,
-  firstline=44,
-  lastline=70
+  firstnumber=53,
+  firstline=53,
+  lastline=68
 ]{content/codebase/anomaly_detection.cpp}
 The data types were intentionally chosen to be generic across the entire project to make sure to support a straightforward cross-implementation.
-When reusing the code these initialization steps can be copy pasted directly. The algorithm specific parameters should be choosen according to \ref{section:influenceOfParameters}.
+When reusing the code these initialization steps can be copy pasted directly. The algorithm specific parameters should be chosen according to \ref{section:influenceOfParameters}.
