@@ -89,9 +89,10 @@ int main(int argc, char *argv[])
     {
         double value = std::stod(line);
 
-        if (updateStreamingPca(value, tde, slidingWindow, runningMean, runningScatter, principalComponent1,
+        int updatePca = updateStreamingPca(value, tde, slidingWindow, runningMean, runningScatter, principalComponent1,
                                principalComponent2, windowSize, dimensions,
-                               outX, outY) == 0)
+                               outX, outY);
+        if (updatePca == 0)
         {
             writeData(outputPath, outX, outY, fingerPrintSize, append);
             append = true;
