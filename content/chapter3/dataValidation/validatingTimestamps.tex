@@ -1,11 +1,11 @@
-\subsection{Sampling Interval ($\Delta$t)}
-Consistent sampling intervals is a key requirement in time series data. Large time jumps between consecutive consecutive measurements can introduce artificial anomalies. Therefore the dataset where validated by calculating the time differences between consecutive timestamps. 
-The interval $\Delta t$ was calculated as : \\
+\subsection{Interval Between Snapshots ($\Delta$t)}
+\label{section:samplingInterval}
+The method assumes that the snapshots of a test run are recorded at regular intervals. Large time jumps between consecutive snapshots could introduce artificial changes in the signal that might be mistaken for anomalies. For this reason, the time differences between consecutive files were computed from the timestamps in their file names:
 \begin{equation}
     \Delta t_n = t_n - t_{n-1}, \qquad n = 2, \dots, N,
 \end{equation}
-Where $t_n$ is the time stamp of the file at time $n$ and $N$ is the number of files of a single test run.
-For each run, the median, standard deviation, mean, minimum and maximum of all  $\Delta t_n$ where computed.
+where $t_n$ is the timestamp of the n-th file.
+For each run, the median, standard deviation, mean, minimum and maximum of all  $\Delta t_n$ were computed (Table~\ref{tab:samplingIntervals}).
 \begin{table}[H]
     \centering
     \begin{tabular}{|l|r|r|r|}
@@ -22,9 +22,8 @@ For each run, the median, standard deviation, mean, minimum and maximum of all  
         Maximum $\Delta t$ [min]        & 8905.55 & 10.00  & 451.95 \\
         \hline
     \end{tabular}
-    \caption{Statistics of the intervals $\Delta t$ between consecutive data files for the
-    three test runs of the datasets.}
+    \caption{Statistics of the intervals $\Delta t$ between consecutive files for the three test runs of the IMS data set.}
     \label{tab:samplingIntervals}
 \end{table}
-All files contain 20,480 data points which means that the sampling within a file is consistent in all three test runs. The duration of the experiments varies with the longest test running for nearly 45 days and the shortest under 7 days. The median interval over all test runs is 10 minutes. In test 2 each interval is equal leading to an standard deviation of zero. In test 1 and 3 the mean and standard deviation are dominated by a few longer pauses in the experiment (caused by the resumption of the experiment in the next working day) the longest lasting about 6 days in test 1 and 7.5 hours in test 3. Test 1 also contains some intervals shorter than 10 minutes, down to 13 seconds. \\
-These irregularities do not affect a single fingerprint as long as the window has the length of one file (20,480 data points) because then every window contains exactly one snapshot. Fingerprints do not exist for a period if there is a gap in the recording. However if the window size is chosen larger than the file size jumps are included into the calculation.  
+All files contain 20,480 data points, so the sampling within a file is consistent in all three test runs. The test runs differ in length, from less than 7 days for Test 2 to almost 45 days for Test 3. In all three runs, the median interval between two files is 10 minutes. In Test 2, every interval is exactly 10 minutes, which leads to a standard deviation of zero. In Test~1 and Test~3 the mean and standard deviation are dominated by a few longer pauses in the experiment. According to the documentation of the data set, such pauses indicate that the experiment was resumed on the next working day (Appendix~\ref{app:descriptionDataset}). The longest pause lasted about 6 days in test~1 and 7.5 hours in test~3. Test 1 also contains some intervals shorter than 10 minutes, down to 13 seconds. \\
+These irregularities do not affect a single fingerprint as long as the window has the length of one file (20,480 data points), because every window then contains exactly one snapshot. A gap in the recording only means that no fingerprint exists for that period. If the window size is chosen larger than one file, however, the jumps between the files become part of the calculation. 

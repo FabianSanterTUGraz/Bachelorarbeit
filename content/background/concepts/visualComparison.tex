@@ -1,30 +1,28 @@
-\subsection{Time plot compared with fingerprints}
+\subsection{Time Plot Compared with Fingerprints}
 \label{section:TimePlotVsFingerprint}
-The naive way to look at vibration signals is to use a time plot, which shows the amplitude over time. For anomaly detection though this is unsuitable due to overplotting \parencite[p.~2]{rakuschek2025visual} and lacks the ability to clearly represent the periodic behavior of a signal.
-
-In time series data even a single snapshots contain a large number of individual data points. When plotted they merge into a continuous block that carries little information and adding more data to the plot only compresses this block further.
-
+The most direct way to look at vibration signals is a time plot, which shows the amplitude over time. For anomaly detection, however, it is of limited use:
+it suffers from overplotting \parencite[p.~1]{rakuschek2025visual} and cannot
+clearly show whether a signal is periodic or just noise. \\
+In vibration data, even a single snapshot contains a large number of individual data points. When plotted, they merge into a continuous block that carries little information ,and adding more data to the plot only compresses this block further.
 One of the main characteristics that can be exploited when working with vibration data is its
 periodic behavior. Healthy baselines can be established, which then serve as a direct
-comparison for data arriving later. A time plot, however, does not make this periodic
-behavior visible. As shown in Figure~\ref{fig:BadExample}, blindly plotting a large number of
-data points, in this case 20480 individual data points, results in a plot that carries little
-information about the state of the machine.
+comparison for data which arrives later. A time plot, however, does not make this periodic behavior visible. As shown in Figure~\ref{fig:BadExample}, plotting the data of several consecutive snapshots results in a plot that carries little information about the state of the machine.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=1\textwidth]{figures/timePlotvsFingerprint/timeseries.png}
-\caption{Example of the raw vibration signal.}
+\includegraphics[width=1\textwidth]{figures/timePlotvsFingerprint/timeseries_marked.png}
+\caption{Raw vibration signal of bearing~1 in the second IMS test between 21:42 and 23:12 on 16.02.2004, consisting of consecutive snapshots of 20,480
+  samples each. The red frames mark the two snapshots whose fingerprints are shown below}
 \label{fig:BadExample}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=1\textwidth]{figures/timePlotvsFingerprint/fingerPrintsVsTimeSeries.jpg}
-\caption{Two fingerprints with clear visial distinction.}
+\caption{Fingerprints of the two snapshots marked in Figure~\ref{fig:BadExample}, recorded 10 minutes apart: 22:22 (left) and
+  22:32 (right), with $d = 600$ and $W = 20{,}480$.}
 \label{fig:healtyAndFaultyFingerprint}
 \end{figure}
 
-
-In contrast, transforming the data into a time delay embedding fingerprint results in a highly compact visually informative fingerprint.Figure \ref{fig:healtyAndFaultyFingerprint} shows two fingerprints taken at different times of the experiment. The left one shows the healthy state at the beginning the run as a clear continuous ring. The right plot, which was taken shortly before the failure occurred, shows a scattered point cloud with a filled center. Even without knowing anything about the method or the definition of healthy or faulty fingerprints the difference between the two representations is visible to the naked eye. If one leaves aside condition monitoring or fault forecast and just compares the time plot and the two fingerprint the time plot would not state with certainty that a fault even occurred. 
+In contrast, transforming the data with time delay embedding results in a compact and visually informative fingerprint. Figure~\ref{fig:healtyAndFaultyFingerprint} shows the fingerprints of the two snapshots marked in red in Figure~\ref{fig:BadExample}, recorded only 10 minutes apart. The left one still shows a clear, continuous ring, while the right one shows a scattered point cloud with a filled center. Even without knowing anything about the method or the definition of healthy or faulty fingerprints, the difference between the two representations is visible. In the time plot, on the other hand, the two marked snapshots look almost the same, and no change is visible at this point in time.
 

@@ -1,8 +1,7 @@
-\subsection{Time delay embedding}
-As shown by Takens~\cite{Takens}, the state space of a deterministic dynamical system can be reconstructed from a measured variable by adding delayed copies of it. This means that for a signal $x$, a dimension $d$ and a delay $\tau$, every point of the reconstruction is a vector $\mathbf{v}_t = (x_t, x_{t-\tau}, \dots, x_{t-(d-1)\tau})$. If $d$ is chosen sufficiently large enough the reconstruction keeps the overall topology of the original attractor, which indicates that when using a periodic motion it shows up as a closed loop. How to choose the individual parameter is a question on its own and will not be further explored in this thesis to limit complexity. \\
+\subsection{Time Delay Embedding}
+As shown by \textcite{Takens}, the state space of a deterministic dynamical system can be reconstructed from a measured variable by adding delayed copies of it, as described in section\ref{section:backGroundTde} . If $d$ is chosen large enough, the reconstruction keeps the overall topology of the original attractor, which means that a periodic motion shows up as a closed loop. How to choose the individual parameters is a question on its own and will not be further explored in this thesis to limit complexity.\\
 The evaluation is therefore carried out with a fixed $\tau = 1$ following the original method. 
-The foundational approach defines that larger values
-of $\tau$ only make the point cloud thinner while the circular patterns remain,
-and concludes that the delay \enquote{does not provide beneficial effects for
-values greater than 1 in the case of vibrations} \textcite[p.~1]{Supplemental_document}.
-This thesis builds on the work of Rakuschek et al.~\cite{rakuschek2025visual}, takes their implementation \cite{Supplemental_document} as the starting point and changes how the principal component analysis is computed, so that it can follow a signal that never ends.
+\textcite[p.~1]{Supplemental_document} report that larger values of $\tau$ only make the point cloud thinner while the circular patterns remain,
+and conclude that the delay \enquote{does not provide beneficial effects for
+values greater than 1 in the case of vibrations}.
+This thesis builds on the work of \textcite{rakuschek2025visual}, takes their implementation \parencite{Supplemental_document} as the starting point and changes how the principal component analysis is computed, so that it can follow a signal that never ends.

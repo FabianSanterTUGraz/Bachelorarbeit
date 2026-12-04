@@ -1,11 +1,12 @@
 \subsection{Streaming Data}
-The main data source are single column comma separated value files, in which every line contains the individual vibration signals of the accelerometer (except dataset 1 where each accelerometer has a value in x and y direction). However the main routine does only expect single values. This has to be considered when working with multiple inputs at once. The data points are read with a standard C++ file stream (\texttt{std::ifstream}) which is created with its corresponding file path. Instead of loading the complete dataset into memory at once the data is processed line by line to simulate actual streaming data where data also arrives continuously from a sensor.
+The IMS files store store all channels of one snapshot side by side. The main routine, however, only expects a single value per call. Therefore the first channel of the bearings is concentrated into one single column CSV file. This files is the data source for all experiments in Chapter~\ref{chapter:evaluation}. \\
+The data points are read with a standard C++ file stream (\texttt{std::ifstream}). Instead of loading the complete file into memory at once, the data is processed line by line. This simulates a real sensor, where values also one after the another. Each line is converted to a number and then directly passed to the core routine. The complete driver is shown in Listing~\ref{src:driver}. The loop ends when there is no line left in the file, and each time a new fingerprint can be plotted its projected points are written to an output file.
+\\
 \lstinputlisting[
   language=C++,
   caption={Reading values line by line with c++ ifstream.},
   label={src:streaminDatacpp},
   firstnumber=77,
   firstline=77,
-  lastline=94
+  lastline=100
 ]{content/codebase/anomaly_detection.cpp}
-The loop ends when no line is left in the file. As soon as a the principal components are updated its output values are appended to a dedicated file. 

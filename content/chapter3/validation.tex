@@ -1,14 +1,14 @@
-\section{Used dataset}
-The datasets used for validating the feasibility of the proposed approach and the overall functionality of the implementation are evaluated on the \textit{IMS Bearing Dataset}, provided by the Center for Intelligent Maintenance Systems (IMS), University of Cincinnati. (\cite{DATASET}).
-Each set describes a test-to-failure experiment in which four bearings were mounted on the same shaft. Each file captures 1 second snapshots of the vibration signals, recorded in an fixed time interval of every 10 minutes. The sampling rate was set to 20 kHz with each file containing 20480 individual data points. \\
-The exact test setup is not as relevant for this thesis the most important aspect is that the bearings where run beyond their designed lifetime of a 100 million revolutions. For the sake of completeness the detailed test setup is fully described in \ref{app:dataset_description}.\\
+\section{Dataset}
+The implementation is evaluated on the \textit{IMS Bearing Dataset}, provided by the Center for Intelligent Maintenance Systems (IMS), University of Cincinnati \parencite{DATASET}.
+The dataset consists of three test runs, referred to as Test 1, Test 2 and Test 3 and each test run is a test-to-failure experiment, in which four bearings were mounted and operated until one or more of them failed. During each run, the vibration was recorded in individual files. Each file is a one-second snapshot sampled at 20 kHz and taken nominally every 10 minutes. The actual intervals are analyzed in Section \ref{section:samplingInterval}. A snapshot file contains 20,480 data points per channel.
+\\
+The exact test setup is not essential for this thesis. The most important aspect is that the bearings were operated beyond 100 million revolutions, so that the recordings cover the transition from a healthy state to a failure. The detailed test setup is fully described in Appendix~\ref{app:descriptionDataset}.\\
 
-The choice of the dataset is crucial when working this algorithm. The signal has to start in a healthy state to provide a visual reference, the signal has to be periodic and it has to capture the fault over an extended period of time. A previously considered dataset had to be discarded because it did not meet these requirements: its signal started at a faulty state and captured the a small time interval with sudden changes in periodicity rather than slow degradation. \\
+When using a dataset with this method some requirements have to be met. The signal has to start in a healthy state to provide a visual reference, it has to be periodic, and it has to capture the fault over an extended period of time. A previously considered dataset had to be discarded because it did not meet these requirements: its signal already started in a faulty state and covered only a short time span with sudden changes in periodicity rather than slow degradation. \\
 
-Dataset 2 and 3 have the same structure: on each bearing a single accelerometer is mounted and each column corresponds to exactly one bearing. In dataset 1 however each bearing is equipped with 
-two accelerometers which measures the vibrations on the x and y axis. This structure has to be considered when running the algorithm on the datasets. Additional not all bearings failed by the end of the experiment. To observe degradation over time bearing 3 and 4 in set 1, bearing 1 in set 2 or bearing 3 in set 3 have to be considered. All other bearings can be used as a healty reference. \\ \\
+The three test runs of the IMS dataset differ in their setup. In Test~2 and Test~3, a single accelerometer is mounted on each bearing, so each column corresponds to exactly one bearing. In Test 1, each bearing is equipped with two accelerometers that measure the vibrations on the x and y axis which results in eight columns per file. Moreover, not all bearings failed by the end of the experiment. To observe degradation over time bearings 3 and 4 in Test 1, bearing 1 in Test 2 and bearing 3 in Test 3 have to be considered. All other bearings can serve as healthy references. \\ \\
 
-To simulate the requirement of streaming data each set is concentrated into one continous file resulting in 44,154,880 (Set 1), 20,152,320 (Set 2), and 91,095,040 (Set 3) samples per channel.
+To simulate a continuous data stream, the files of each test run are concatenated into one continuous file per channel resulting in 44,154,880 (Test~1), 20,152,320 (Test~2), and 129,515,520 (Test~3) samples per channel.
 
 
 \input{content/chapter3/dataValidation/validatingTimestamps}

@@ -1,21 +1,25 @@
-\subsection{Condition monitoring with vibration data}
-As described by \parencite[pp.~1--2]{ConditionMonitoring} condition monitoring of rolling
-element bearings can be divided into three phases: fault detection which decides whether the components are still in an healthy state, fault diagnosis identifies which part is exactly damaged and prognosis which estimates how long a component can still be used before it fails. Vibration analysis is a common basis for all three phases and therefore a wide range of signal based techniques have been developed for them ranging from statistical indicators to spectral methods. \\
-\textcite{ConditionMonitoring} compares these techniques on the IMS bearing
-data set \parencite{DATASET} which is also used in this thesis.
+\subsection{Condition Monitoring with Vibration Data}
+As described by \textcite[pp.~1--2]{ConditionMonitoring}, condition monitoring of rolling
+element bearings can be divided into three phases: fault detection, which decides whether the components are still in a healthy state; fault diagnosis, which identifies which part is damaged; and prognosis, which estimates how long a component can still be used before it fails. Vibration analysis is a common basis for all three phases and therefore a wide range of signal-based techniques has been developed for them ranging from statistical indicators to spectral methods. \\
+\textcite{ConditionMonitoring} compare these techniques on the IMS bearing
+data set \parencite{DATASET}, which is also used in this thesis.
 For fault detection, the authors discovered that the \enquote{RMS value, Kurtosis
 and Detectivity were proven to be the most informative statistical parameters}
 \parencite[p.~32]{ConditionMonitoring}. These indicators show when the signal starts
 to change and were used to select \enquote{the time excerpts of the signal to
 focus on in the following analyses} \parencite[p.~32]{ConditionMonitoring}.
+For fault diagnosis, the authors then searched the spectrum and especially the squared envelope spectrum for the
+characteristic fault frequencies of the bearing
+\parencite[pp.~19--20]{ConditionMonitoring} (Figure~\ref{fig:ses}).
 \begin{figure}[H]
   \centering
   \includegraphics[width=1\textwidth]{figures/conditionMonitoring/sacerdoti2023_fig25.png}
   \caption{Squared envelope spectrum of bearing~4 for the last 163 seconds in the first IMS test. Reproduced from \textcite[p.~20]{ConditionMonitoring}, licensed under CC~BY~4.0.}
   \label{fig:ses}
 \end{figure}
-Their results confirm that expertise is still required for this step. The faulty frequencies have to be known in advance and the measured peaks do not always match them. In addition the raw vibrations are polluted with noise so pre-processing steps are still necessary. Several common methods did not work on this data and only cepstrum pre-whitening combined with the squared envelope spectrum revealed the faults clearly \parencite[pp.~32--33]{ConditionMonitoring}. As the authors note data driven methods could reduce this manual effort but they \enquote{require a huge amount of data to be trained on, are not always as
+Their results show that expertise is still required for this step. The fault frequencies have to be known in advance and the measured peaks do not always match them. The inner race fault of bearing 3, for example, shows up at 301 Hz, instead of the nominal 297\,Hz \parencite[p.~20]{ConditionMonitoring}. In addition the raw spectra are masked with noise so pre-processing is still necessary. Several common methods did not work on this data and only cepstrum pre-whitening combined with the squared envelope spectrum revealed the faults clearly \parencite[pp.~32--33]{ConditionMonitoring}. As the authors note, data-driven methods could reduce this manual effort but they \enquote{require a huge amount of data to be trained on, are not always as
 generalizable as we would like them to be and may have onerous computational
-demands}\parencite[p.~2]{ConditionMonitoring}.  The fingerprint approach aims to improve the detection phase not the diagnosis. It needs no prior knowledge of the bearing geometry, no training data and only requires a single sensor channel. In contrast of reducing the signal to a single number such as the RMS value it shows the underlying periodic structure of the signal which forms a clear ring for healthy states and loses its shape as damage evolves. \textcite[p.~33]{ConditionMonitoring} concludes that signal-based techniques
-\endquote{remain essential and irreplaceable}and recommends combining them with
-data-driven methods. The fingerprint method is intended as one more tool to combine with existing methods. It should give an intuitive overview that indicates when a closer look with the established diagnostic plots is necessary. 
+demands} \parencite[p.~2]{ConditionMonitoring}.\\
+The fingerprint approach addresses the detection phase, not the diagnosis. It needs no prior knowledge of the bearing geometry, no training data and only a single sensor channel. Instead of reducing the signal to a single number such as the RMS value, it shows the underlying periodic structure of the signal, which forms a clear ring for healthy states and loses its shape as damage evolves. \textcite[p.~33]{ConditionMonitoring} conclude that signal-based techniques
+\enquote{remain essential and irreplaceable} and recommend combining them with
+data-driven methods. The fingerprint method is itself a signal-based method and is intended as one more tool in such a combination. It should give an intuitive overview that indicates when a closer look with the established diagnostic plots is necessary. 
