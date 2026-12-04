@@ -1,14 +1,36 @@
-\chapter*{Abstract}\label{cha:abstract}
-As industrial machines produce an increasing amount of sensor data and rely on them for predictive maintenance, a dedicated framework to visualize individual vibration measurements becomes increasingly more important.\\ 
-The combination of three individual concepts: time delay embedding, principle component analysis and sliding windows offers a powerful way of transforming raw vibration data into visually interpretable plots that reveal the structural changes triggered by mechanical faults. 
-Existing offline implementations require the full signal history prior to computation and must recompute the covariance matrix and its eignedecomposition from scratch each time new observations arrive. \\
-This thesis investigates whether an incremental streaming algorithm can preserve the diagnostic quality of the original method while reducing the computational overhead. The goal is to determine how time delay embedding, principal component analysis and the sliding window mechanism can be combined to support continuous, memory bounded processing of vibration data in real time.
-Starting from the offline algorithm designed by \textcite{rakuschek2025visual}, the objective is to implement a C-based library that maintains running statistics, a covariance matrix and dominant eigenvectors so that each incoming sample updates the existing principal components rather than triggering a full recomputation.\\
-The implementation was validated against a full reference computation where all results agree with the reference. The resulting streaming fingerprints are visually identical to the results of the offline method and in two of three run-to-failure experiments the healthy ring clearly changes as damage develops. The results show that the visual fingerprint method can be applied to continuous streams. 
+\chapter*{Abstract}
+\label{chapter:abstract}
 
+As industrial machines produce an increasing amount of sensor data and rely on
+this data for predictive maintenance, a dedicated way of visualizing individual
+vibration measurements is becoming more important. The combination of
+time delay embedding and principal component analysis offers a powerful way of
+transforming raw vibration data into visually interpretable plots that reveal
+the structural changes caused by mechanical faults. Existing offline
+implementations require the full signal history prior to the computation and
+have to recompute the covariance matrix and its eigendecomposition from scratch
+whenever new data is added.
+\\
+This thesis investigates whether an incremental streaming algorithm can
+preserve the diagnostic quality of the original method while keeping the
+number of operations per sample bounded. The goal is to determine how time
+delay embedding, principal component analysis and a sliding window mechanism
+can be combined to support continuous, memory-bounded processing of vibration
+data. Starting from the offline algorithm by \textcite{rakuschek2025visual}, a
+C-based library was implemented that maintains the running mean, the scatter
+matrix and the two dominant eigenvectors of the current window, so that each
+incoming sample updates the existing principal components instead of
+triggering a full recomputation.
+\\
+The implementation was validated against a full reference computation, and all
+results agree with the reference. The resulting streaming fingerprints are
+visually identical to the results of the offline method, and in two of three
+run-to-failure experiments the healthy ring clearly changes as the damage
+develops. The results show that the visual fingerprint method can be applied
+to continuous data streams.
 
+\bigskip
 
-\textbf{Keywords}: Principal component analysis, sliding window, time delay embeddings, streaming data, incremental principal component analysis, real-time anomaly detection, vibration data.
-
-\newpage\null\thispagestyle{empty}\newpage
-
+\textbf{Keywords}: principal component analysis, sliding window, time delay
+embedding, streaming data, incremental principal component analysis,
+real-time anomaly detection, vibration data.

@@ -1,8 +1,24 @@
-\subsection{Original source code}
+\subsection{Reference Implementation}
 \label{section:OriginalImplementation}
-\textcite{rakuschek2025visual} offline implementation was written in Python and focuses on two core functions. \\
-A time delay embedding function takes an 1D input signal (as a NumPy array) and the parameters $d$ (embedding dimension), $\tau$ (time delay), and $s$ (stride or window step size). By default tau and stride is set to one. The function uses a multidimensional array to store the individual windows of length $d$. The tau enforces the step size between the elements in each window, a larger value spreads the window further apart in time.
-The stride determines how many samples to move forward before creating the next window, a larger stride produces fewer output points.
-As shown in the supplemental material \textcite{Supplemental_document}, larger values for $\tau$ and s result in a thinner point cloud while the overall circular structure remains. \\
-The plotting function takes an subplot, the multidimensional array resulting from the time delay embedding function and an title, which is per default "TDE", as parameters.
-For the principal component analysis, the scikit-learn python library was used, the function essentially reduces the given time delay embedding output from its $d$ to two dimensions. In the next step, the scores which are the distances of each point from the origin are calculated, these euclidean distances from the origin are normalized to the range [0, 1] and the points are plotted with colors mapped to their normalized distances.
+
+The offline implementation of \textcite{rakuschek2025visual} is written in
+Python and consists of two core functions.
+The first function computes the time delay embedding. It takes a
+one-dimensional input signal (as a NumPy array) and the parameters $d$
+(embedding dimension), the time delay $\tau$ (which sets the step size between
+the elements of each vector) and the stride $s$ (which defines how many samples
+to move forward before creating the next vector). By default, both $\tau$ and
+$s$ are set to one. As shown in the supplementary material, larger values for
+$\tau$ and $s$ result in a thinner point cloud, while the overall circular
+structure remains \parencite[p.~1]{Supplemental_document}.
+
+The second function creates the plot and takes three parameters: a subplot to
+draw into, the multidimensional array resulting from the time delay embedding
+function, and a title, which is set to \enquote{TDE} by default. For the
+principal component analysis, the scikit-learn library is used. It reduces the
+time delay embedding output from $d$ dimensions down to two dimensions and
+centers the data in the process without further standardization. In the next
+step, the Euclidean distance of each projected point from the origin, which is
+called \emph{score} in the code, is calculated. These distances are normalized
+to the range $[0, 1]$, and the points are plotted with colors from the turbo
+colormap mapped to their normalized distances.

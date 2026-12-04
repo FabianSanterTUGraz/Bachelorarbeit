@@ -6,48 +6,48 @@ When a vector is multiplied by the scatter matrix its component following each e
 To ensure that the eigenvectors signs don't get flipped by 180 degree and keep their original directions a copy of the original eigenvector is taken which is later used to correct the sign if necessary. 
 \lstinputlisting[
   language=C,
-  caption={copy of the original directions},
+  caption={Storing a copy of the original directions before the update.},
   label={src:SubspaceStoreDirections},
-  firstnumber=65,
-  firstline=65,
-  lastline=66
+  firstnumber=63,
+  firstline=63,
+  lastline=67
 ]{content/codebase/AnomalyDetection.c}
 To stretch the vactors towards the directions if largest variance both are multiplied by the scatter matrix.
 \lstinputlisting[
   language=C,
-  caption={copy of the original directions},
-  label={src:linregressionalgorithm},
-  firstnumber=74,
-  firstline=74,
-  lastline=87
+  caption={Scatter matrix multiplied with both vectors.},
+  label={src:Subspace Multiply},
+  firstnumber=72,
+  firstline=72,
+  lastline=85
 ]{content/codebase/AnomalyDetection.c}
 The first principal component is normalized to unit length:
 \lstinputlisting[
   language=C,
-  caption={copy of the original directions},
+  caption={Normalization of the first principal component.},
   label={src:SubspaceNormalize},
-  firstnumber=92,
-  firstline=92,
-  lastline=99
+  firstnumber=88,
+  firstline=88,
+  lastline=95
 ]{content/codebase/AnomalyDetection.c}
 The second principal component must be strictly orthogonal (90 degree)to the first principle component. To achieve this its component along the estimate of the first principal component is removed and its result is normalized as \ref{src:SubspaceNormalize} .
 \lstinputlisting[
   language=C,
-  caption={copy of the original directions},
-  label={src:SubspaceNormalize},
-  firstnumber=101,
-  firstline=101,
-  lastline=112
+  caption={Orthogonal the second principal component.},
+  label={src:SubspaceOrthogonalize},
+  firstnumber=98,
+  firstline=98,
+  lastline=110
 ]{content/codebase/AnomalyDetection.c}
 A vector is only normalized if its length is larger than the threshold this is done to avoid division by zero. 
 The iteration could flip a vector by 180 degree which would mirror the fingerprint from one window to the other. Because of that each new vector is compared with the stored copy of \ref{src:SubspaceStoreDirections} and multiplied by $-1$ with its original value.
 \lstinputlisting[
   language=C,
-  caption={copy of the original directions},
-  label={src:SubspaceNormalize},
-  firstnumber=115,
-  firstline=115,
-  lastline=120
+  caption={Sign correction with the stored copy of the components},
+  label={src:SubspaceSignLock},
+  firstnumber=113,
+  firstline=113,
+  lastline=122
 ]{content/codebase/AnomalyDetection.c}
 How fast the iteration converges depends on how large is the difference between its second and third eigenvalue. For periodic vibrations the first two eigenvalues are much larger than the remaining ones which means the iteration converges really fast. In a faulty state where the variance is scattered over many directions the eigenvalues lie closer together and therefore the iteration needs more steps.
 It is not necessary to perform the subspace iteration for every sample because the scatter matrix only changes slightly from one sample to the next one. Each step continues with the vectors of the previous steps. 

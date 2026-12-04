@@ -4,8 +4,8 @@ The algorithm can process arbitrary time series data points as long as they are 
   language=C,
   caption={Example usage of the algorythm with streaming data},
   label={src:linregressionalgorithm},
-  firstnumber=83,
-  firstline=83,
-  lastline=94
+  firstnumber=88,
+  firstline=88,
+  lastline=99
 ]{content/codebase/anomaly_detection.cpp}
 One limitation of the current implementation is that the core keeps its sample counters in an statics variables. Several data streams, such as multiple (x,y,z) channels of different bearings, have to be processed in separate processes. Within an process the algorithm can add arbitrary new data points to the end of the stream without having to recompute the running statistics from scratch. The result of this is that the processing can be paused at any point when the stream is interrupted for example when adjustments have to be made to the experiment and continue as soon as new samples arrive as long as the routine keeps running. After such a scenario the window contains samples from before and after the pause. The first fingerprints after resuming mix the two states only after window size samples arrived the window slides and covers again the continuous part of the signal.
