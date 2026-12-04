@@ -1,6 +1,5 @@
 \subsection{Operations}
-To ensure real-time responsiveness in principle component analysis each sub-step in the algorithm must work incrementally rather than recalculate values.
-These operations to optimize are: running mean and covariance matrix, centering incoming vectors and updating feature directions.
+To keep up with a data stream no computational steps should be recomputed. Two successive widows do only differ by a single embedding vector which implies that most of the work of the previous window can be reused. This applies to: the mean vector, centering of the embedding vectors, scatter matrix and the two principal components. The next section describes how each step is updated with each new sample.
 \input{content/chapter4/incrementalPca/operations/mean}
 \input{content/chapter4/incrementalPca/operations/covarianceMatrix}
 \input{content/chapter4/incrementalPca/operations/subspaceIteration}

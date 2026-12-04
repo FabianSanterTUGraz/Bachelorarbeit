@@ -68,7 +68,6 @@
 %% Load main settings for document preamble:
 \input{template/preamble}%% DO NOT REMOVE THIS LINE!
 
-
 \setboolean{english_affidavit}{true}  %% "true" or "false"
 
 %% ========================================================================
@@ -176,6 +175,8 @@
 
 \input{template/pdf_settings}  %% should be *last* definitions in preamble!
 
+\KOMAoptions{open=any}  %%Wenn buchversion gefordert wird diese 2 zeilen löschen
+\let\cleardoublepage\clearpage
 %% ========================================================================
 %%%% begin{document}
 %% ========================================================================
@@ -202,7 +203,6 @@
 \include{content/chapter3/index}
 \include{content/chapter4/index}
 \include{content/results/index}
-\include{content/lessons_learned}
 \include{content/conclusion}
 
 \printbibliography              %% remove, if using BibTeX instead of biblatex
