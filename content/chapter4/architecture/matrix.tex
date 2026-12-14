@@ -1,10 +1,2 @@
 \subsection{Matrices and Vectors}
-Given the constraint that the implementation should be able to be used in all c-family with minimal changes no language specific containers, such as vectors, should be used. Multidimensional matrices and state vectors are represented as contiguous flat one dimensional arrays. This design ensures consistent memory layouts across execution environments while simplifying low-level pointer arithmetic and dynamic memory management. For easier handling a simple assess helper is used which computes the position of an entry from its row and column respectively. The result of this is that the array can be accessed like a matrix and simplifies the overall implementation. 
-\lstinputlisting[
-  language=C,
-  caption={Acsessing values of the flat array at column and row index.},
-  label={src:flad1DMatrix},
-  firstnumber=214,
-  firstline=211,
-  lastline=217
-]{content/codebase/AnomalyDetection.c}
+Given the constraint that the implementation should be usable in all languages of the C family with minimal changes, no language-specific containers, such as \texttt{std::vector} in C++, are used. For the same reason, no custom data types such as structs are used. Multidimensional matrices and state vectors are represented as contiguous, flat one-dimensional arrays. For easier handling, a small access helper is used which computes the position of an entry from its row index $i$ and column index $j$, which for a $d \times d$ matrix stored row by row is $i \cdot d + j$. In this way, the flat array can be accessed like a matrix, which simplifies the overall implementation.

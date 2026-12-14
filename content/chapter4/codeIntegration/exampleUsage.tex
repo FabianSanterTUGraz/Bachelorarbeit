@@ -1,11 +1,11 @@
 \subsection{Example Usage}
-The algorithm can process arbitrary time series data points as long as they are in temporal order. Provided incoming samples can be passed continuously to the  updateStreamingPca function. In the reference demonstration, the projected coordinates are directly written to an text file, the plotting is not a part of the core algorithm functionality however the output stream could be integrated directly into a real-time visualization interface such as OpenGL. The question on what is the best and most effective way of plotting the data is left open for future work.
+The algorithm can process any one-dimensional time series, as long as the samples arrive in temporal order. Each sample is passed to the \texttt{updateStreamingPca} function. In the reference demonstration, the projected coordinates are directly written into a text file. The plotting is not part of the core. Instead of a file, the output could also be passed directly to a real-time visualization interface such as OpenGL. How the fingerprints are best presented to the user is left open for future work.
 \lstinputlisting[
-  language=C,
-  caption={Example usage of the algorythm with streaming data},
-  label={src:linregressionalgorithm},
+  language=C++,
+  caption={Example usage of the algorithm with streaming data.},
+  label={src:exampleUsage},
   firstnumber=88,
   firstline=88,
-  lastline=99
+  lastline=100
 ]{content/codebase/anomaly_detection.cpp}
-One limitation of the current implementation is that the core keeps its sample counters in an statics variables. Several data streams, such as multiple (x,y,z) channels of different bearings, have to be processed in separate processes. Within an process the algorithm can add arbitrary new data points to the end of the stream without having to recompute the running statistics from scratch. The result of this is that the processing can be paused at any point when the stream is interrupted for example when adjustments have to be made to the experiment and continue as soon as new samples arrive as long as the routine keeps running. After such a scenario the window contains samples from before and after the pause. The first fingerprints after resuming mix the two states only after window size samples arrived the window slides and covers again the continuous part of the signal.
+One limitation of the current implementation is that the core keeps its sample counters in static variables. Several data streams, such as the channels of different bearings, have to be processed in separate instances. Within a process the algorithm can add arbitrary new data points to the end of the stream continues with the existing mean vector, scatter matrix and principal components instead of recomputing them. The result of this is that the processing can be paused at any point for example when the stream is interrupted or when adjustments have to be made to the experiment. After such a scenarios the window contains samples from before and after the pause. A fingerprint created from such a window mixes both states, only after $W$ new samples arrived the window again contain a continuous part of the signal. 

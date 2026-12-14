@@ -1,11 +1,13 @@
-\subsection{Transition into faulty state}
+\section{Transition into a Faulty State}
 \label{section:transitionToFaultyState}
-The moment where the typical healthy fingerprint breaks is especially interesting for anomaly detection because it is the earliest fault indication and can be used to avoid total failure. The earlier this happens the more time remains for maintenance or replacement of a damaged part. In the following representation the break is defined as the moment where the fingerprint significantly changes.
+The moment at which the typical healthy fingerprint breaks is especially interesting for anomaly detection because it is the earliest visual indication of a fault. The earlier this happens, the more time remains for maintenance or replacement of a damaged part. In this section, the break is defined as the first snapshot in which the ring is no longer visible. This point was determined visually and is not a ground truth.
 \begin{figure}[H]
-    \centering
         \centering
         \includegraphics[width=\linewidth]{figures/suddenChanges/break_grid_with_line.png}
-    \caption{Run to failure on dataset 2 with different parameter d. The red line indicates a break point.}
+    \caption{Fingerprints of Test~2, bearing~1 for $d = 300$, $600$ and $1500$
+    ($W = 20{,}480$). The snapshots are not equally spaced, but chosen around the
+break for each $d$. The red frame marks the first snapshot in each row in which
+    the ring has changed to a scattered point cloud.}
     \label{fig:breakPoints}
 \end{figure}
-As shown in figure \ref{fig:breakPoints}, the dimension parameter $d$ has a significant influence on both the overall form and the time at which a fault is indicated. For smaller dimensions the ring breaks earlier compared to a run with a larger parameter $d$.A larger $d$ produces a clear and distinct ring that only breaks once the change in the signal is established the choice of $d$ is therefore crucial for stable fault indication. 
+As shown in Figure~\ref{fig:breakPoints}, with $d = 300$, the ring already breaks on 16.02.2004 at 18:02, with $d = 600$ at 22:32 on the same day, and with $d = 1500$ only on 17.02.2004 at 07:32. The smaller the parameter $d$, the earlier the ring breaks. For context, at $2000$~revolutions per minute and a sampling rate of $20$~kHz, one revolution of the shaft takes approximately $600$ samples. Therefore, with $d = 300$, an embedding vector covers only half a revolution, and even the first fingerprint only shows a weak ring. A smaller $d$ reacts earlier, but its fingerprints are also less clear in the healthy state, which makes it harder to distinguish between a real change and normal variation. A larger $d$ produces a clear and distinct ring that only breaks once the change in the signal is established. The choice of $d$ is a trade-off between an early and a stable fault indication.

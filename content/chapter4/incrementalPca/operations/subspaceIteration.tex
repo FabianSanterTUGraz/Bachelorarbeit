@@ -1,53 +1,53 @@
-\subsection{Subspace iteration}
-Once the matrix has been updated by the time delay embedding vector, the directions with the largest variance are extracted to project the point cloud onto the two-dimensional plane. Conventional Principal Component Analysis relies on full eignedecomposition witch uses all$d$ eigenvectors which is too expensive to repeat for a stream. For example using vectors with $d = 1500$ the matrix would have over two million entries. The fingerprint however just needs the first two eigenvectors. They are tracked with the subspace iteration which is an extension of the power iteration of two vectors.
-\\ \\
-When a vector is multiplied by the scatter matrix its component following each eigenvector is scaled by the eigenvalue. The largest eigenvalue grows faster than the rest which means that after repeated multiplication and normalization the vector lies closer to the first principal component. The second vector is calculated the same way with one difference, it is kept intentionally orthogonal to the first one which and therefore converges to the second principal component.
+\subsection{Subspace Iteration}
+Once the scatter matrix has been updated, the directions with the largest variance are needed to project the point cloud onto the two-dimensional plane. Conventional principal component analysis relies on a full eigendecomposition, which computes all $d$ eigenvectors and would have to be repeated for every new sample. With $d = 1500$, for example, the matrix already has more than two million entries. Since the fingerprint is two-dimensional, only the first two eigenvectors $u_1$ and $u_2$ are needed, which belong to the two largest eigenvalues of $\lambda_1 \geq \lambda_2 \geq \dots \geq \lambda_d$ . Their current estimates are called $q_1$ and $q_2$ in the following. They are tracked with the subspace iteration, which extends the power iteration from one vector to several vectors \parencite[Sec.~8.2.4]{golub13}.
 \\
-To ensure that the eigenvectors signs don't get flipped by 180 degree and keep their original directions a copy of the original eigenvector is taken which is later used to correct the sign if necessary. 
+When a vector is multiplied by the scatter matrix, its component along each eigenvector is scaled by the corresponding eigenvalue. The component along the eigenvector with the largest eigenvalue grows fastest, which means that after repeated multiplication and normalization the vector lies closer to the first principal component. The second vector is calculated the same way with one difference: it is kept orthogonal to the first one and therefore converges to the second principal component.
+\\
+Before each step, a copy of $q_1$ and $q_2$ is stored, which is later used to correct the sign of the vectors if necessary. 
 \lstinputlisting[
   language=C,
-  caption={Storing a copy of the original directions before the update.},
+  caption={Storing a copy of $q_1$ and $q_2$ before the update.},
   label={src:SubspaceStoreDirections},
   firstnumber=63,
   firstline=63,
   lastline=67
 ]{content/codebase/AnomalyDetection.c}
-To stretch the vactors towards the directions if largest variance both are multiplied by the scatter matrix.
+To stretch the vectors towards the directions of largest variance, both are multiplied by the scatter matrix.
 \lstinputlisting[
   language=C,
-  caption={Scatter matrix multiplied with both vectors.},
-  label={src:Subspace Multiply},
+  caption={Multiplication of the scatter matrix with $q_1$ and $q_2$.},
+  label={src:SubspaceMultiply},
   firstnumber=72,
   firstline=72,
   lastline=85
 ]{content/codebase/AnomalyDetection.c}
-The first principal component is normalized to unit length:
+The result for $q_1$ is then normalized to unit length.
 \lstinputlisting[
   language=C,
-  caption={Normalization of the first principal component.},
+  caption={Normalization of $q_1$.},
   label={src:SubspaceNormalize},
   firstnumber=88,
   firstline=88,
   lastline=95
 ]{content/codebase/AnomalyDetection.c}
-The second principal component must be strictly orthogonal (90 degree)to the first principle component. To achieve this its component along the estimate of the first principal component is removed and its result is normalized as \ref{src:SubspaceNormalize} .
+The second vector $q_2$ must be exactly orthogonal to $q_1$. To achieve this, its component along $q_1$ is removed, and the result is normalized in the same way as in Listing~\ref{src:SubspaceNormalize}. A vector is only normalized if its length is larger than a small threshold, to avoid a division by zero. 
 \lstinputlisting[
   language=C,
-  caption={Orthogonal the second principal component.},
+  caption={Orthogonalization and normalization of $q_2$.},
   label={src:SubspaceOrthogonalize},
   firstnumber=98,
   firstline=98,
   lastline=110
 ]{content/codebase/AnomalyDetection.c}
-A vector is only normalized if its length is larger than the threshold this is done to avoid division by zero. 
-The iteration could flip a vector by 180 degree which would mirror the fingerprint from one window to the other. Because of that each new vector is compared with the stored copy of \ref{src:SubspaceStoreDirections} and multiplied by $-1$ with its original value.
+The eigenvector is only defined up to its sign, so the iteration could flip a vector by 180 degrees, which would mirror the fingerprint from one window to the next. Therefore, each new vector is compared with the stored copy, and if their dot product is negative, the new vector is multiplied by $-1$.
 \lstinputlisting[
   language=C,
-  caption={Sign correction with the stored copy of the components},
+  caption={Sign correction with the stored copy of the components.},
   label={src:SubspaceSignLock},
   firstnumber=113,
   firstline=113,
   lastline=122
 ]{content/codebase/AnomalyDetection.c}
-How fast the iteration converges depends on how large is the difference between its second and third eigenvalue. For periodic vibrations the first two eigenvalues are much larger than the remaining ones which means the iteration converges really fast. In a faulty state where the variance is scattered over many directions the eigenvalues lie closer together and therefore the iteration needs more steps.
-It is not necessary to perform the subspace iteration for every sample because the scatter matrix only changes slightly from one sample to the next one. Each step continues with the vectors of the previous steps. 
+How fast the iteration converges depends on the ratio $\lambda_3 / \lambda_2$ between the third and the second eigenvalue. For periodic vibrations, the first two eigenvalues are much larger than the remaining ones, so the ratio is small and the iteration converges within a few steps. In a faulty state, where the variance is spread over many directions, the eigenvalues lie closer together, and the iteration needs more steps. For a pure oscillation, the first two eigenvalues are almost equal. In this case, $q_1$ and $q_2$ can still rotate within the plane they span, but this only rotates the fingerprint and does not change the shape of the fingerprint. 
+\\
+It is not necessary to perform the subspace iteration for every sample, because the scatter matrix only changes slightly from one sample to the next. Each step continues with the vectors of the previous step, and one step is performed every 201 samples. With a window size of $W = 20{,}480$, this results in about 100 steps per window. 

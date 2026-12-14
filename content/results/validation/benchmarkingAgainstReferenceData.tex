@@ -1,9 +1,9 @@
-\subsection{Benchmarking against Reference Data}
-\label{section:Against reference data}
-The section \ref{section:VisualComparison} shows that the streaming approach produces the same fingerprint as the offline reference but it does not show wether the values are actually computed correctly. To validate the implementation numerically the tutorial by \cite{CheckForCorectness} is used as a reference, as it provides a full computation of an principal component analysis based on a small and deterministic dataset with ten entries, including all intermediate steps. \\
-Since this dataset is not a time series the main API call cannot be applied directly to it. The reference points are two dimensional which means that the embedding is bypassed and every data point is used directly as a single vector. Additionally to check the intermediate results the individual building blocks of the core algorithm are called directly in the same order as they are called in the main routine. \\
-In the first part all then data points are summed up in the filling phase to ensure that the window spans over the entire dataset. Table \ref{tab:CheckMeanCov} compares the resulting mean vector and covariance matrix with the reference. 
-\begin{table}[H]
+\section{Validation against Reference Data}
+\label{section:AgainstReferenceData}
+Section~\ref{section:VisualComparison} shows that the streaming approach produces the same fingerprint as the offline reference, but it does not show whether the values are actually computed correctly. To validate the implementation numerically, the tutorial by \textcite{CheckForCorectness} is used as a reference, as it provides a full computation of a principal component analysis based on a small and deterministic dataset with ten entries, including all intermediate steps. 
+Since this dataset is not a time series, the main function \texttt{updateStreamingPca} cannot be applied directly to it. The reference points are two-dimensional, which means that the embedding is bypassed and every data point is used directly as a single vector. In addition, to check the intermediate results, the individual building blocks of the core algorithm are called directly in the same order as they are called in the main routine. 
+In the first part, all ten data points are added in the filling phase, so that the window spans the entire dataset. Table~\ref{tab:CheckMeanCov} compares the resulting mean vector and the covariance matrix $C = S/(N-1)$ with the reference. 
+\begin{table}[htbp]
     \centering
     \begin{tabular}{lrrr}
         \toprule
@@ -17,15 +17,15 @@ In the first part all then data points are summed up in the filling phase to ens
         $C_{22}$          & 0.716555556 & 0.716555556 & $4.44 \times 10^{-10}$ \\
         \bottomrule
     \end{tabular}
-    \caption{Mean vector and covariance matrix after compared with the reference values of \citet{CheckForCorectness}.}
+    \caption{Mean vector and covariance matrix after the filling phase, compared with the reference values.}
     \label{tab:CheckMeanCov}
 \end{table}
-Since the dataset is far too small for one subspace iteration step per sample to converge the subspace iteration is called 200 times to the final scatter matrix. Table~\ref{tab:CheckEigenvectors} compares the resulting principal components with the eigenvectors of the reference.
-\begin{table}[H]
+Since the dataset is far too small for the subspace iteration to converge with one step every few samples, $200$ steps are applied to the final scatter matrix. Table~\ref{tab:CheckEigenvectors} compares the resulting principal components with the eigenvectors of the reference.
+\begin{table}[htbp]
     \centering
     \begin{tabular}{lrrr}
         \toprule
-        Parameter & Reference Smith& Implementation & Difference \\
+        Parameter & Reference Smith & Implementation & Difference \\
         \midrule
         $u_{1,x}$ & $-0.677873399$ & $-0.677873399$ & $4.72 \times 10^{-10}$ \\
         $u_{1,y}$ & $-0.735178656$ & $-0.735178656$ & $4.56 \times 10^{-10}$ \\
@@ -33,18 +33,17 @@ Since the dataset is far too small for one subspace iteration step per sample to
         $u_{2,y}$ &  $0.677873399$ &  $0.677873399$ & $4.72 \times 10^{-10}$ \\
         \bottomrule
     \end{tabular}
-    \caption{Principal components after applying 200 steps of the subspace iteration, compared with the
-    eigenvectors of \citet{CheckForCorectness}}
+    \caption{Principal components after applying 200 steps of the subspace iteration, compared with the reference values.}
     \label{tab:CheckEigenvectors}
 \end{table}
-The centered data points are projected onto the two principal components and copmpared with the transformed data of the reference calculation (Table~\ref{tab:checkScores}).
-\begin{table}[H]
+The centered data points are projected onto the two principal components and compared with the transformed data of the reference calculation (Table~\ref{tab:checkScores}).
+\begin{table}[htbp]
     \centering
     \begin{tabular}{rrrrrr}
         \toprule
         \multicolumn{2}{c}{Reference Smith} & \multicolumn{2}{c}{Implementation} & \multicolumn{2}{c}{Difference} \\
         \cmidrule(lr){1-2} \cmidrule(lr){3-4} \cmidrule(lr){5-6}
-        $x$ & $y$ & $x$ & $y$ & $x$ & $y$ \\
+        $z_1$ & $z_2$ & $z_1$ & $z_2$ & $z_1$ & $z_2$ \\
         \midrule
         $-0.827970186$ & $-0.175115307$ & $-0.827970186$ & $-0.175115307$ & $2.01 \times 10^{-10}$ & $4.69 \times 10^{-11}$ \\
          $1.777580330$ &  $0.142857227$ &  $1.777580325$ &  $0.142857227$ & $4.72 \times 10^{-9}$  & $4.56 \times 10^{-10}$ \\
@@ -59,13 +58,13 @@ The centered data points are projected onto the two principal components and cop
         \bottomrule
     \end{tabular}
     \caption{Projection of centered data points onto the two principal components,
-    compared with the transformed data of \citet{CheckForCorectness}.}
+    compared with the transformed data of the reference. Each row corresponds to one data point; $z_1$ and $z_2$ are its coordinates along the first and second principal component.}
     \label{tab:checkScores}
 \end{table}
 
-All values agree with the references. The remaining differences are caused by the reference itself whose values are given with nine decimal places. A computation with a higher precision than double would not improve more accurate results all differences between $10^{-5}$ and $10^{-10}$ are therefore acceptable. \\
-In the second part the sliding phases are validated which where not used in the reference. A window of five data points slides over ten data points for example points 1 to 5 are added in the filling phase after each iteration every new point replaces the oldest one with the updated value of the scatter matrix. After each step the mean vector and covariance matrix are compared with the direct computation over exactly five points which are currently in the window.
-\begin{table}[H]
+All values agree with the reference. The remaining differences are caused by the reference itself, whose values are rounded to nine decimal places. A computation with a higher precision than \texttt{double} would therefore not lead to more accurate results. All differences below $10^{-8}$ are acceptable. 
+In the second part, the sliding phase is validated, which is not covered by the reference. For this purpose, a window of five points slides over the ten data points. Points 1 to 5 are added in the filling phase, and after that every new point replaces the oldest one in the mean vector and the scatter matrix. After each step, the mean vector and covariance matrix are compared with a direct computation over the five points that are currently in the window.
+\begin{table}[htbp]
     \centering
     \begin{tabular}{lrr}
         \toprule
@@ -79,7 +78,7 @@ In the second part the sliding phases are validated which where not used in the 
         6--10 & $4.44 \times 10^{-16}$ & $5.00 \times 10^{-16}$ \\
         \bottomrule
     \end{tabular}
-    \caption{Maximum difference of mean vector and covariance matrix between the update in the sliding window and a direct computation over the five points currently inside the window.}
+    \caption{Maximum difference of mean vector and covariance matrix between the update in the sliding window and a direct computation over the five points currently inside the window. The first row corresponds to the end of the filling phase.}
     \label{tab:smithSliding}
 \end{table}
-All differences are insignificant. Since both computation use the same input values this shows that adding new vectors and removing the oldest ones from the scatter matrix produces the same result as a full computation from scratch would.
+All differences are in the order of $10^{-16}$, which corresponds to the precision of \texttt{double}. Since both computations use the same input values, this shows that adding new vectors and removing the oldest ones from the scatter matrix produces the same result as a full computation from scratch.

@@ -2,24 +2,24 @@
 \label{section:computation}
 Prior to computing the covariance matrix, the dataset has to be centered. This step is a mandatory preprocessing step in principal component analysis to ensure that the origin of the coordinate system matches the sample mean $\mu$. Without centering, the first principal component would reflect the shift of the dataset relative to the origin rather than displaying the directions of maximum variance. Here, the mean vector is defined by:
 \begin{equation}
-\boldsymbol{\mu} = \frac{1}{N} \sum_{i=1}^{N} \mathbf{x}_i
+{\mu} = \frac{1}{N} \sum_{i=1}^{N} {x}_i
 \label{eq:mean_vector}
 \end{equation}
-Following this, the centered vector $\tilde{\mathbf{x}}_i$ for each data point is defined as:
+Following this, the centered vector $\tilde{{x}}_i$ for each data point is defined as:
 \begin{equation}
-\tilde{\mathbf{x}}_i = \mathbf{x}_i - \boldsymbol{\mu}
+\tilde{{x}}_i = {x}_i - {\mu}
 \label{eq:centering_vector}
 \end{equation}
-With the centered vectors as the rows of the data matrix $\tilde{\mathbf{X}}$, the covariance matrix $\mathbf{C}$ from Equation~\eqref{eq:covariance_matrix} can be written as:
+With the centered vectors as the rows of the data matrix $\tilde{{X}}$, the covariance matrix ${C}$ from Equation~\eqref{eq:covariance_matrix} can be written as:
 \begin{equation}
-\mathbf{C} = \frac{1}{N-1} \tilde{\mathbf{X}}^T \tilde{\mathbf{X}}
+{C} = \frac{1}{N-1} \tilde{{X}}^T \tilde{{X}}
 \end{equation}
 The factor $\frac{1}{N-1}$ only scales the eigenvalues and does not change the eigenvectors, so the directions of the principal components can also be
-computed from the unscaled matrix $\tilde{\mathbf{X}}^T \tilde{\mathbf{X}}$.\\
-The resulting covariance matrix $C$ quantifies how each pair of embedded variables varies together. An eigendecomposition of the covariance matrix gives back its eigenvalues $\lambda_1 \geq \lambda_2 \geq \dots \geq \lambda_d$ and corresponding eigenvectors $\mathbf{u}_1, \mathbf{u}_2, \dots, \mathbf{u}_d$, where each one of the eigenvalues $\lambda$ represents the variance captured along its associated principal component \parencite[p.~382]{rencher2002methods}.
-The principal component scores, which represent the transformed data coordinates in the new orthogonal space, are calculated by projecting the centered time delay embedding data matrix $\tilde{X}$ onto the matrix of eigenvectors $\mathbf{U} = [\mathbf{u}_1, \mathbf{u}_2, \dots, \mathbf{u}_d]$:
+computed from the unscaled matrix $\tilde{{X}}^T \tilde{{X}}$.\\
+The resulting covariance matrix $C$ quantifies how each pair of embedded variables varies together. An eigendecomposition of the covariance matrix gives back its eigenvalues $\lambda_1 \geq \lambda_2 \geq \dots \geq \lambda_d$ and corresponding eigenvectors ${u}_1, {u}_2, \dots, {u}_d$, where each one of the eigenvalues $\lambda$ represents the variance captured along its associated principal component \parencite[p.~382]{rencher2002methods}.
+The principal component scores, which represent the transformed data coordinates in the new orthogonal space, are calculated by projecting the centered time delay embedding data matrix $\tilde{X}$ onto the matrix of eigenvectors ${U} = [{u}_1, {u}_2, \dots, {u}_d]$:
 \begin{equation}
-\mathbf{Z} = \tilde{\mathbf{X}}\mathbf{U}
+{Z} = \tilde{{X}}{U}
 \label{eq:pca_scores}
 \end{equation}
-Here, $\mathbf{Z} \in \mathbb{R}^{N \times d}$ contains the projected principal component scores, where each column $k$ corresponds to the projection along the $k$-th eigenvector $\mathbf{u}_k$. For this specific area of application only the first two principal components $z_1$ and $z_2$ are kept. These components capture the most of the variance in the system while reducing the data from any $d$ down to two dimensions. In this use case combining time delay embedding with principal component analysis is especially effective because the time delay embedding reconstructs the system dynamics in phase space while principal component analysis identifies the lower-dimensional projection that preserves the most variance. The result of this is that structural changes become more visible.
+Here, ${Z} \in {R}^{N \times d}$ contains the projected principal component scores, where each column $k$ corresponds to the projection along the $k$-th eigenvector ${u}_k$. For this specific area of application only the first two principal components $z_1$ and $z_2$ are kept. These components capture the most of the variance in the system while reducing the data from any $d$ down to two dimensions. In this use case combining time delay embedding with principal component analysis is especially effective because the time delay embedding reconstructs the system dynamics in phase space while principal component analysis identifies the lower-dimensional projection that preserves the most variance. The result of this is that structural changes become more visible.

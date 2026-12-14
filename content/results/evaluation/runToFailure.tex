@@ -1,33 +1,31 @@
-\subsection{Run to failure}
+\section{Run to Failure}
 \label{section:plotOverTime}
-As already discussed in chapter \ref{section:TimePlotVsFingerprint}, a healthy and faulty state looks visually different in the fingerprint. Analyzing the healthy initial phase and comparing it to any faulty plot is enough to conclude that there is definitely some issue with the machine. To further explore how such a run to failure scenarios looks like all three tests are run on all files with a window size which spans over an entire snapshot file.
-Figures~\ref{fig:runFailure1}, ~\ref{fig:runFailure2}, ~\ref{fig:runFailure3}
-show the resulting fingerprints of all three independent run to failure experiments by \ref{app:appendix2}.  
-
+As discussed in Section~\ref{section:TimePlotVsFingerprint}, a healthy and a faulty state look visually different. To explore how a run to failure looks, all files of the three tests are processed with a window size that spans an entire snapshot file ($W=20{,}480$), so that every file results in exactly one fingerprint.
+Figures~\ref{fig:runFailure1}, \ref{fig:runFailure2} and \ref{fig:runFailure3}
+show the fingerprints of the three independent run-to-failure experiments. The first six fingerprints display consecutive snapshots from the beginning of each test, and the last four show snapshots shortly before the failure. In Test~1 and Test~2, a break marker separates the healthy beginning from the faulty end of the test.
 \begin{figure}[H]
-    \centering
         \centering
         \includegraphics[width=\linewidth]{figures/runToFailure/run_to_failure_1st.png}
-    \caption{Run to failure. }
+    \caption{Run to failure of Test~1, bearing~3 ($d = 1500$, $W = 20{,}480$). The break marker separates the healthy beginning of the test from the last snapshots before the failure.}
     \label{fig:runFailure1}
 \end{figure}
 
 \begin{figure}[H]
-    \centering
         \centering
         \includegraphics[width=\linewidth]{figures/runToFailure/run_to_failure_2nd.png}
-    \caption{Run to failure. }
+    \caption{Run to failure of Test~2, bearing~1 ($d = 1500$, $W = 20{,}480$). The break marker separates the healthy beginning of the test from the last snapshots before the failure. The last fingerprint is discussed in the text.}
     \label{fig:runFailure2}
 \end{figure}
-In run one and two, the fingerprints of the healthy phase share a similar shape which is a clear and continuous ring. This rings collapses into a filled point cloud after some iterations. The behavior in this critical section is further explained in section \ref{section:transitionToFaultyState}.
-This matches the observation of \textcite{rakuschek2025visual}: noise accumulates near the center while vibrations cause the circular patterns with a larger radius
-than noise. A direct mechanical defect in the bearing produces sudden impacts which overlap with the periodic vibration of the shaft. The result of this behavior is that the two dominant principal components no longer describe a single dominant oscillation but rather a mix of frequencies. Since the variance of the signal is spread over many directions of the embedding space, instead of being concentrated into two main directions the projection onto the two principal components they do not longer form a ring but a point cloud in which most of the points lie close to the center.
-With this knowledge at the beginning of the run a reference can be established that indicates faults when other fingerprints clearly distinguishes themselves from this baseline.
+In Test~1 and Test~2, the fingerprints of the healthy phase share the same shape, a clear and continuous ring. Towards the end of the test, this ring collapses into a filled point cloud. The transition between the two states is examined in more detail in Section~\ref{section:transitionToFaultyState}.
+This matches the observation of \textcite{rakuschek2025visual} that noise accumulates near the center, while vibrations cause circular patterns with a larger radius. A mechanical defect in the bearing produces sudden impacts, which overlap with the periodic vibration of the shaft. As a result, the two dominant principal components no longer describe a single dominant oscillation but a mix of many frequencies. Since the variance of the signal is spread over many directions of the embedding space, instead of being concentrated in two, the projection onto the first two principal components no longer forms a ring but a point cloud in which most points lie close to the center.
+\\
+In the last snapshot of Test~2, a deformed ring with several loops appears again. A reason for this could be that the test setup was already being shut down and the shaft was slowing down during this snapshot, but this was not examined further. Since the ring had already collapsed in the snapshot before, this does not affect the detection of the fault.
+\\
+With this knowledge, the fingerprints at the beginning of a run can serve as a reference, and later fingerprints that clearly differ from this baseline indicate a possible fault.
 \begin{figure}[H]
-    \centering
         \centering
         \includegraphics[width=\linewidth]{figures/runToFailure/run_to_failure_3rd.png}
-    \caption{Run to failure. }
+    \caption{Run to failure of Test~3, bearing~3 ($d = 1500$, $W = 20{,}480$). No break marker is shown, since the beginning of the test does not show a clear healthy phase.}
     \label{fig:runFailure3}
 \end{figure}
-The third dataset is not as suitable to use for the algorithm because its fingerprints show no clear initial healthy start phase at the beginning of the run as visualized in \ref{fig:runFailure3}. A closer look at the raw vibration data showed that the healthy segments of the initial signal varies within this single file which produces several rings rather than one. This can be seen in the plots of 05.03.2004 18:52 05.03.2004 19:22 and 05.03.2004 19:32. The definition on what defines a suitable dataset is left open for further discussion and will not be covered in this thesis.
+Test~3 is less suitable for the method, because its fingerprints show no clear healthy phase at the beginning of the run (Figure~\ref{fig:runFailure3}). A closer look at the raw vibration data showed that the signal already changes within a single file at the beginning of the test, which produces several rings rather than one. This can be seen in the fingerprints of 05.03.2004 18:52, 19:22 and 19:32. What makes a dataset suitable for the method is left open for future work and is not covered in this thesis.

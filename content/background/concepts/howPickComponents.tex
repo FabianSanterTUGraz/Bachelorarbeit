@@ -15,7 +15,7 @@ When a point $\mathbf{x}$ is projected onto a unit vector $\hat{\mathbf{u}}$, th
 The squared inner product $(\mathbf{x}^T \hat{\mathbf{u}})^2$ represents the squared length of the projection. This squared quantity is minimized when $\mathbf{x}$ is orthogonal to $\hat{\mathbf{u}}$ and maximized when $\mathbf{x}$ is parallel to it. 
 The method tries to find the unit vector $\hat{\mathbf{u}}$ that maximizes the sum of these squared projections across the entire dataset. For centered data points $\tilde{\mathbf{x}}_i$ (Section~\ref{section:computation}), the sample covariance matrix is
 \begin{equation}
-\mathbf{C} = \frac{1}{N-1} \sum_{i=1}^{N} \tilde{\mathbf{x}}_i \tilde{\mathbf{x}}_i^T, % CHANGED: centered, 1/(N-1)
+\mathbf{C} = \frac{1}{N-1} \sum_{i=1}^{N} \tilde{\mathbf{x}}_i \tilde{\mathbf{x}}_i^T
 \label{eq:covariance_matrix}
 \end{equation}
 and the variance of the projected data is given by $\hat{\mathbf{u}}^T \mathbf{C} \hat{\mathbf{u}}$. Maximizing this variance subject to the constraint $\hat{\mathbf{u}}^T \hat{\mathbf{u}} = 1$ leads to the eigenvalue equation \parencite[p.~3]{Jolliffe}:

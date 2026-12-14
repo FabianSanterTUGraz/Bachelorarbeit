@@ -1,19 +1,16 @@
-\section{Using embedding vectors from the window}
+\section{Reading Embedding Vectors from the Window}
 \label{section:embeddingVectors}
-Since the delay is fixed to $\tau = 1$ an embedding vector consists of $d$ consecutive samples. Therefore the algorithm directly reads the embedding vector from the sliding window given the position of its newest sample the samples are copied ar the position $p, p-1, \dots, p-d+1$ into the embedding vector. This ensures that that the newest sample 
-
 The embedding vectors are not stored separately. Since the delay is fixed to $\tau = 1$, an
 embedding vector consists of $d$ consecutive samples, and all of them are already contained in
 the sliding window. The function \texttt{embedding} (Listing~\ref{lst:embedding}) therefore reads
 a vector directly from the window: given the position $p$ of its newest sample, it copies the
 samples at the positions $p, p-1, \dots, p-d+1$ into the embedding vector.
-This ensures that the newest sample comes first, as in the defined by time delay embedding
-(Section~\ref{section:tde}).
+This ensures that the newest sample comes first, as in the definition of the time delay embedding.
 \lstinputlisting[
   language=C,
   caption={Reading the embedding vector whose newest sample is at position
   \texttt{indexNewestValue} of the sliding window.},
   label={lst:embedding},
-  firstnumber=34, firstline=34, lastline=41
+  firstnumber=43, firstline=43, lastline=49
 ]{content/codebase/AnomalyDetection.c}
-The window must contain at least as many samples as the embedding dimension as long as fewer than $d$ samples have arrived no complete embedding vector exists yet and therefore the computation can't start.
+The window must contain at least as many samples as the embedding dimension. As long as fewer than $d$ samples have arrived, no complete embedding vector exists yet, and therefore the computation cannot start.

@@ -1,20 +1,14 @@
-\subsection{Visual proof of correctness}
+\section{Comparison with the Offline Implementation}
 \label{section:VisualComparison}
-To evaluate wether the online implementation produces the same plots with the streaming method as the approach by \textcite{rakuschek2025visual} they are are visually compared on the same input. Each snapshot file is processed on its own with a window size which spans over the entire input. Normally in a streaming scenario significantly smaller windows are chosen due to the reason that they discard older observations and thereby can adapt to non stationary behavior. The result of this is that the covariance matrix represents only the most recent observations instead of the distribution of the whole sequence which would mean that it would become unsuitable to be compared with the offline principal component analysis of the sequence. Additionally the algorithm needs a warm up phase which initially fills the covariance matrix which needs at least window size samples. Recalculating after each window size would mean that the algorithm would not calculate anything just fill its initial buffer. To to avoid this problem the input data which as explained contains the entire snapshots of all files and does not throw out older observations. Another critical section is the subspace iteration which needs a sufficient number
-of updates to converge to a stable solution. With short input sequences, the offline baseline would be
-compared against a subspace estimation which has not converged yet.
-\\
-The time delay embedding uses a time lag of $\tau = 1$ and an embedding dimension of $d = 1500$.
-For a fair comparison, the streaming implementation is restarted from scratch for eachh file,
-the same way as the offline version computes each file independently.
+To evaluate whether the streaming implementation produces the same fingerprints as the approach by \textcite{rakuschek2025visual}, both are visually compared on the same input. Each snapshot file is processed on its own with a window size of $W= 20{,}480$ that spans the entire file. A smaller window would only describe the most recent part of the file, while the offline method always uses the whole file. The scatter matrix would then represent only the most recent observations and could not be compared with the offline principal component analysis of the file.
+Since the window never slides, this comparison only tests the filling phase, in which the mean vector and the scatter matrix are built up from the first $W$ samples, but not the sliding update, which is validated numerically in Section~\ref{section:AgainstReferenceData}. Another critical part is the subspace iteration, which needs a sufficient number of steps to converge. With one step every $201$ samples, a window of $20{,}480$ samples allows about $100$ steps. With short input sequences, the offline reference would be
+compared with a subspace estimate which has not converged yet. For a fair comparison, the streaming implementation is restarted from scratch for each file, in the same way as the offline version processes each file independently.
 \begin{figure}[H]
-    \centering
         \centering
         \includegraphics[width=\linewidth]{figures/offlineVsOnlineResults/proof_online_vs_offline.jpg}
-    \caption{Fingerprints of the same snapshot files. First row: offline reference. Second row:
-    streaming implementation, restarted for every file. }
+    \caption{Fingerprints of the same snapshot files of Test~2, bearing~1
+    ($\tau = 1$, $d = 1500$, $W = 20{,}480$). First row: offline reference.
+    Second row: streaming implementation, restarted for every file.}
     \label{fig:offlineVsonline}
 \end{figure}
-
-Figure~\ref{fig:offlineVsonline} shows the direct comparison between the offline and the
-streaming algorithm. The fingerprints are visually identical, the streaming implementation therefore reproduces the results of the offline approach.
+Figure~\ref{fig:offlineVsonline} shows in the first row the offline reference, and in the second row the streaming implementation. The fingerprints show no visible differences to those of the offline method, so the streaming implementation reproduces the results of the offline approach.

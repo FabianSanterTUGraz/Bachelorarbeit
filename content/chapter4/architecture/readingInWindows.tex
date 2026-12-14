@@ -1,11 +1,13 @@
-\subsection{Sliding window with streaming data}
+\subsection{Sliding Window with Streaming Data}
 \label{section:SlidingWindowWithStreamingData}
-The core computation only keeps the most recent window size $W$ samples of the stream in  dedicated sliding window which is effectively represented as an flat array of fixed size $W$. Each new incoming value shifts the content of the window by one position where the oldest sample at index 0 is discarded and the new value is written to the last index $W-1$. This implies that the window size directly influences how much of the history of the signal is used for one single fingerprint calculation.  
+The core computation only keeps the most recent samples of the stream in a sliding window of size $W$, which is a flat array with the indices $0$ to $W - 1$. Each new incoming value shifts the content of the window by one position: the oldest sample at index $0$ is discarded, and the new value is written to the last index $W-1$. The window size therefore directly determines how much of the history of the signal is used for one fingerprint (Listing~\ref{src:slideWindow}). 
 \lstinputlisting[
   language=C,
-  caption={Sliding the observation window as incoming data accumulates.},
-  label={src:linregressionalgorithm},
-  firstnumber=35,
-  firstline=35,
+  caption={Shifting the sliding window by one position for every new sample.},
+  label={src:slideWindow},
+  firstnumber=34,
+  firstline=34,
   lastline=42
 ]{content/codebase/AnomalyDetection.c}
+Shifting the array requires $W-1$ copy operations for every new sample. This number depends only on the window size and not on the length of the stream, so
+the cost per sample stays bounded, and the total work only grows linearly with the number of samples. A ring buffer would avoid this copying and is left as future work (Chapter~\ref{Chapter:futureWork}).

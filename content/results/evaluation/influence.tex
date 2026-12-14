@@ -1,18 +1,25 @@
-\subsection{Influence of parameter choices on the resulting fingerprint}
+\section{Influence of Parameters on the Fingerprint}
 \label{section:influenceOfParameters}
-The influence of the main parameters could be the topic of a thesis on its own for this reason this subject is only discussed briefly.
-\begin{figure}[H]
+The influence of the parameters could be the topic of a thesis on its own, 
+so it is only discussed briefly here. Both figures in this section show the snapshots of Test~2, bearing~1 around the break of the ring on 17.02.2004, which was identified in Section~\ref{section:transitionToFaultyState}.
+\begin{figure}[htbp]
     \centering
+        \includegraphics[width=\linewidth]{figures/differentParametersResults/parameter_d_compare.png}
+    \caption{Fingerprints of Test~2, bearing~1 with $W = 20{,}480$ and the different dimensions shown on the left side. All fingerprints were computed in one continuous run per $d$. The red frame marks the first snapshot from which on no ring is visible anymore. With $d = 300$ no ring is visible at all for this period.}
+    \label{fig:differentD}
+\end{figure}
+Figure~\ref{fig:differentD} shows that with $d=300$, no ring is visible in this period at all, with $d = 1000$ the ring breaks at 07:12, and with $d=2000$ 20 minutes later at 07:32. The break with $d=2000$ happens at the same time as with $d=1500$ in Section~\ref{section:transitionToFaultyState}, indicating that increasing $d$ will not delay the break any further.  
+
+\begin{figure}[htbp]
         \centering
-        \includegraphics[width=\linewidth]{figures/differentParametersResults/window_compare_window_size.png}
-    \caption{Influence of the parameter w on the plots.}
+        \includegraphics[width=\linewidth]{figures/differentParametersResults/parameter_W_compare.png}
+    \caption{Fingerprints of Test~2, bearing~1 with $d = 1500$ and the window sizes shown at the left. For $W = 40{,}960$, two consecutive files were combined for each fingerprint. The red frame marks the first snapshot from which on no ring is visible anymore.}
     \label{fig:differentW}
 \end{figure}
-As shown in \ref{fig:differentW} the window size has no significant influence on the overall shape of the fingerprint, but on the density of the point cloud. This was expected since the window size determines on how many samples are included in the calculation recalling the how many embedding vectors are used by $W - (d-1)\tau$ and each vector becomes one point of the fingerprint. For all tree representations the ring breaks at the same point in time. Choosing large windows does not visually improve anomaly detection as long as the window enough revolutions to determine its periodic behavior. At the same time larger windows keep older samples longer and therefore could react later to a significant change in the signal.  
-Also the optimal representation in an visual anomaly tool is also a challenge on its own. The questions which arises is how many plots to use to give an optimal understanding on until now this form was dominant any deviations to this form could indicate a fault. A proposal for this issue would be to capture the healthy initial state of the machine after some time, lock it and only plot further incoming data to substitute this plots with new incoming data. As shown in \ref{fig:differentW} the window size has not a significant influence on the shape of the fingerprint but more about how dense the cloud is. When recalling the knowledge that this parameter just influences how many data points get included into the calculation this makes sense because more points are included in the calculation thus more points have to be in the output. Choosing a really large window does not improve the anomaly detection because the data and thus its periodic behavior are captured on the same data. For $W = 40{,}960$ the window spans over exact two measurement files and therefore contains a jump in the signal that does not exist in a continuous measurement.
-\begin{figure}[H]
-    \centering
-        \includegraphics[width=\linewidth]{figures/differentParametersResults/dimensio_compare.png}
-    \caption{Influence of the parameter w on the plots.}
-    \label{fig:differentW}
-\end{figure}
+As shown in Figure~\ref{fig:differentW}, the window size has no significant influence on the overall shape of the fingerprint, but on the density of the point cloud. This was expected, since a window of $W$ samples contains $N = W - d + 1$ embedding vectors, and each vector becomes one point of the fingerprint. For all three window sizes, the ring breaks at the same time, at 07:32. 
+A larger window therefore does not visually improve the anomaly detection, as long as the window covers enough revolutions of the shaft to capture the periodic behavior. 
+At the same time, a larger window keeps older samples longer and creates a new fingerprint only every $W$ samples, which means that it reacts later to a change in the signal. 
+For twice the window size, $W = 40{,}960$, two consecutive snapshot files were concatenated for each fingerprint. The window therefore contains a jump in the signal at the point where the two files meet, which does not exist in a continuous measurement. This is a possible reason why the fingerprints for $W=40{,}960$ at 06:52 and 07:22 look visually different. Such fingerprints could be mistaken for a fault, which argues against windows that are larger than one file.
+In conclusion, the embedding dimension $d$ influences both the shape of the fingerprint and the time at which a fault becomes visible, while the window size $W$ influences the density and how often a fingerprint is created.
+These observations are based on a single bearing and a short period of time. A systematic evaluation of the parameters is beyond the scope of this thesis and is left open for future work.
+ 

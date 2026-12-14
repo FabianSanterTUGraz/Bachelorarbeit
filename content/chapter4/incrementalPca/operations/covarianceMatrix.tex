@@ -1,10 +1,9 @@
-\subsection{Covariance matrix}
-A expensive part of the real-time streaming algorithm is the covariance matrix. Recomputing it from scratch for each new sample would mean summing up the contributions of all all embedding vectors in the window over again even tho they share the same vectors except one. The implementation therefore has to keep a running matrix throughout the calculation and only adjusts it with each new sample, 
+\subsection{Scatter Matrix}
+The most expensive part of the streaming algorithm is the scatter matrix. Recomputing it from scratch for each new sample would mean summing up the contributions of all embedding vectors in the window over again, even though two successive windows share all vectors except one. The implementation therefore keeps a running matrix throughout the calculation and only adjusts it with each new sample. 
 
-The contribution of a single embedding vector to the covariance matrix is defined ad its outer product with itself. For three dimensions, for example, a vector $\mathbf{v} = (v_1, v_2, v_3)^\top$ contributes a $d \times d$ matrix and defined as:
-
+The contribution of a single centered embedding vector $\tilde{v}_t$ to the scatter matrix is its outer product with itself. For three dimensions, for example, a vector $v = (v_1, v_2, v_3)^\top$ contributes the $3 \times 3$ matrix:
 \begin{equation}
-    \mathbf{v}\mathbf{v}^\top =
+    vv^\top =
     \begin{bmatrix} v_1 \\ v_2 \\ v_3 \end{bmatrix}
     \begin{bmatrix} v_1 & v_2 & v_3 \end{bmatrix}
     =
@@ -12,38 +11,33 @@ The contribution of a single embedding vector to the covariance matrix is define
         v_1^2   & v_1 v_2 & v_1 v_3 \\
         v_2 v_1 & v_2^2   & v_2 v_3 \\
         v_3 v_1 & v_3 v_2 & v_3^2
-    \end{bmatrix} ,
+    \end{bmatrix} 
 \end{equation}
 The sum of these outer products over all centered vectors in the
-window is the scatter matrix.
+window is the scatter matrix $S$, and dividing it by $N - 1$ gives the sample covariance matrix:
 \begin{equation}
-    \mathbf{S} = \sum_{i=1}^{N} (\mathbf{v}_i - \boldsymbol{\mu})(\mathbf{v}_i - \boldsymbol{\mu})^\top ,
+    {S} = \sum_{i=1}^{N} ({v}_i - {\mu})({v}_i - {\mu})^\top ,
     \qquad
-    \mathbf{\Sigma} = \frac{1}{N - 1}\, \mathbf{S} ,
+    {\Sigma} = \frac{1}{N - 1}\, {S} 
     \label{eq:scatter}
 \end{equation}
-The sample covariance matrix $\mathbf{\Sigma}$ is followed by a division by $N - 1$.
-The core only maintains $\mathbf{S}$ and never computes $\mathbf{\Sigma}$ which means that both matrices differ only by a positive factor and therefore have the same eigenvectors. In a later step the subspace iteration normalizes its vectors in every step.
-This avoids a second $d \times d$ matrix calculation and a division of every entry in each step.
-\\
-With each new sample the mean changes and with it the difference of every other vector in the window from the mean. The updates have to take this into account by centering the old and new vector with the mean before the update, and with the old vector after the update.
-\\
-While the window is still filling up, every new vector $\mathbf{v}_n$ is only appended. The scatter
-matrix is updated with the method of Welford~\citep{welford1962}:
+The core only maintains ${S}$ and never computes $\Sigma$. Both matrices differ only by a positive factor and therefore have the same eigenvectors. Since the subspace iteration normalizes its vectors in every step anyway, the factor has no influence on the result. This avoids a second $d \times d$ matrix calculation and a division of every entry in each step.
+With each new sample the mean changes and with it the difference of every vector in the window from the mean. The updates have to take this into account by centering the old and new vector once with the mean before the update and once with the mean after the update.
+While the window is still filling up, every new vector ${v}_n$ is only added and the scatter
+matrix is updated with the method of \textcite{Welford1962NoteOA}:
 \begin{equation}
-    \mathbf{S}_n = \mathbf{S}_{n-1}
-    + (\mathbf{v}_n - \boldsymbol{\mu}_{n-1})(\mathbf{v}_n - \boldsymbol{\mu}_n)^\top .
+    {S}_n = {S}_{n-1}
+    + ({v}_n - {\mu}_{n-1})({v}_n - {\mu}_n)^\top 
     \label{eq:scatter_filling}
 \end{equation}
-The moment the window is full, every new vector $\mathbf{v}_{new}$ replaces the oldest vector
-$\mathbf{v}_{old}$, and both are handled in one step over the matrix:
+As soon as the window is full, every new vector ${v}_{new}$ replaces the oldest vector
+${v}_{old}$, and both are handled in one step over the matrix:
 \begin{equation}
-    \mathbf{S}_t = \mathbf{S}_{t-1}
-    + (\mathbf{v}_{new} - \boldsymbol{\mu}_{t-1})(\mathbf{v}_{new} - \boldsymbol{\mu}_t)^\top
-    - (\mathbf{v}_{old} - \boldsymbol{\mu}_{t-1})(\mathbf{v}_{old} - \boldsymbol{\mu}_t)^\top .
+    {S}_t = {S}_{t-1}
+    + ({v}_{new} - {\mu}_{t-1})({v}_{new} - {\mu}_t)^\top
+    - ({v}_{old} - {\mu}_{t-1})({v}_{old} - {\mu}_t)^\top 
     \label{eq:running_covariance_update}
 \end{equation}
 Both updates give exactly the same matrix as a computation from scratch over the vectors in the
-window, which is later confirmed in Section~\ref{section:againstReferenceData}.
-\\
-Now each update only needs one calculation over the $d \times d$ matrix. Its computational cost therefore only depends on the embedding dimension $d$ and not the window size $W$. This enables that the window can be made large without slowing down the processing of a single sample.
+window, which is confirmed in Section~\ref{section:AgainstReferenceData}.
+Each update needs one pass over the $d \times d$ matrix. Its computational cost therefore only depends on the embedding dimension $d$ and not on the window size $W$ or the length of the stream. Each update needs $d^2$ operations per sample, for example 360{,}000 for $d = 600$. As a result, the window can be made larger without increasing the work per sample.

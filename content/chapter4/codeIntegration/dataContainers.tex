@@ -1,13 +1,12 @@
 \subsection{Data Containers}
 \label{section:dataContainers}
-git Unlike programming languages which use automatic garbage collection (such as Java), dynamic memory management in C/C++ requires allocation strategies to eliminate memory fragmentation and buffer overflows. In consequent primary data variables are pre-allocated to the heap before the main API call.
+The core does not allocate any memory on its own. All arrays that hold any state of the algorithm are created once before the stream starts and are then passed to the main function call with every new sample. The sizes only depend on the window size and the embedding dimension, so that the memory use stays constant no matter how long the stream runs. Large arrays such as the scatter matrix are allocated on the heap. In C++, this is done with the \texttt{new} operator, in C with \texttt{calloc} and in Java with \texttt{new double[]}.
 \lstinputlisting[
   language=C,
-  caption={All variables needed to call the algorythm},
+  caption={All variables needed to call the algorithm},
   label={src:linregressionalgorithm},
   firstnumber=57,
   firstline=57,
   lastline=76
 ]{content/codebase/anomaly_detection.cpp}
-The data types were intentionally chosen to be generic across the entire project to make sure to support a straightforward cross-implementation.
-When reusing the code these initialization steps can be copy pasted directly. The algorithm specific parameters should be chosen according to \ref{section:influenceOfParameters}.
+All data containers are plain one-dimensional arrays of type \texttt{double}, which exist in every language of the C family. The two principal components are initialized with the first two unit vectors, which are the starting point of the subspace iteration. When reusing the code, these initialization steps can be copied directly. The memory has to be released again once the stream has ended.

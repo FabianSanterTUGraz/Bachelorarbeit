@@ -1,12 +1,11 @@
- \subsection{Main API call}
- To offer modular software integration, the complete time delay embedding, sliding window and component analysis pipeline is exposed through a single function. This function directly takes the data containers detailed in the section \ref{section:dataContainers} and operates on them.
+ \subsection{Processing a New Sample}
+To keep the integration into other software simple, the complete pipeline of sliding window, time delay embedding and principal component analysis is exposed through a single function, \texttt{updateStreamingPca}. It directly takes the data containers detailed in Section~\ref{section:dataContainers} and operates on them.
  \lstinputlisting[
   language=C,
-  caption={Primary API function for real-time streaming data processing},
-  label={src:linregressionalgorithm},
+  caption={Main function of the core, called once for every new sample.},
+  label={src:updateStreamingPca},
   firstnumber=3,
   firstline=3,
   lastline=33
 ]{content/codebase/AnomalyDetection.c}
-The routine updates the running covariance matrix,performs subspace iteration to extract the dominant eigenvectors, and maps the resulting vectors onto the computed subspace. The output points outX and outY represents the coordinates on the reduced two dimensional coordinates along the first and second principal axes.\\
-The subspace iteration returns orthonormal unit eigenvectors with a length of one, because of that computing the inner product via a dot product calculates the exact scalar projection length of the high dimensional time delay embedding vector onto each principal component.
+For every new sample, the function slides the window and updates the mean vector and the scatter matrix. As long as fewer than $d$ samples have arrived, no embedding vector exists yet, and the function returns immediately. Every $201$ samples, the subspace iteration updates the two principal components. Once $W$ samples have arrived, the window contains a new part of the signal, and a fingerprint is created. The \texttt{projectWindow} function centers all $N$ embedding vectors of the window with the current mean and projects them onto the two principal components. Since the principal components are orthonormal, the dot product of a centered vector with each of them gives its coordinates along the first and second principal axis. These coordinates are written to outX and outY, and the function returns 0 to signal that the fingerprint is ready. In all other cases, the function returns 1.

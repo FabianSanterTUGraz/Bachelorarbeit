@@ -1,11 +1,11 @@
-\subsection{Interval Between Snapshots ($\Delta$t)}
+\subsection{Interval Between Snapshots ($\Delta t$)}
 \label{section:samplingInterval}
 The method assumes that the snapshots of a test run are recorded at regular intervals. Large time jumps between consecutive snapshots could introduce artificial changes in the signal that might be mistaken for anomalies. For this reason, the time differences between consecutive files were computed from the timestamps in their file names:
 \begin{equation}
-    \Delta t_n = t_n - t_{n-1}, \qquad n = 2, \dots, N,
+    \Delta t_n = t_n - t_{n-1}
 \end{equation}
-where $t_n$ is the timestamp of the n-th file.
-For each run, the median, standard deviation, mean, minimum and maximum of all  $\Delta t_n$ were computed (Table~\ref{tab:samplingIntervals}).
+where $t_n$ is the timestamp of the $n$-th file. The interval is computed for every file except the first one, because each interval requires a previous file.
+For each run, the median, standard deviation, mean, minimum and maximum of all $\Delta t_n$ were computed (Table~\ref{tab:samplingIntervals}).
 \begin{table}[H]
     \centering
     \begin{tabular}{|l|r|r|r|}
@@ -25,5 +25,5 @@ For each run, the median, standard deviation, mean, minimum and maximum of all  
     \caption{Statistics of the intervals $\Delta t$ between consecutive files for the three test runs of the IMS data set.}
     \label{tab:samplingIntervals}
 \end{table}
-All files contain 20,480 data points, so the sampling within a file is consistent in all three test runs. The test runs differ in length, from less than 7 days for Test 2 to almost 45 days for Test 3. In all three runs, the median interval between two files is 10 minutes. In Test 2, every interval is exactly 10 minutes, which leads to a standard deviation of zero. In Test~1 and Test~3 the mean and standard deviation are dominated by a few longer pauses in the experiment. According to the documentation of the data set, such pauses indicate that the experiment was resumed on the next working day (Appendix~\ref{app:descriptionDataset}). The longest pause lasted about 6 days in test~1 and 7.5 hours in test~3. Test 1 also contains some intervals shorter than 10 minutes, down to 13 seconds. \\
+All files contain the same number of data points, so the sampling within a file is consistent in all three test runs. The test runs differ in length, from less than 7 days for Test~2 to almost 45 days for Test~3. In all three runs, the median interval between two files is 10 minutes. In Test~2, every interval is exactly 10 minutes, which leads to a standard deviation of zero. In Test~1 and Test~3, the mean and standard deviation are dominated by a few longer pauses in the experiment. According to the documentation of the data set, such pauses indicate that the experiment was resumed on the next working day (Appendix~\ref{app:descriptionDataset}). The longest pause lasted about 6 days in Test~1 and 7.5 hours in Test~3. Test~1 also contains some intervals shorter than 10 minutes, down to 13 seconds. \\
 These irregularities do not affect a single fingerprint as long as the window has the length of one file (20,480 data points), because every window then contains exactly one snapshot. A gap in the recording only means that no fingerprint exists for that period. If the window size is chosen larger than one file, however, the jumps between the files become part of the calculation. 

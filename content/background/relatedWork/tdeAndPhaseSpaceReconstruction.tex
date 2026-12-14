@@ -1,7 +1,7 @@
 \subsection{Time Delay Embedding}
-As shown by \textcite{Takens}, the state space of a deterministic dynamical system can be reconstructed from a measured variable by adding delayed copies of it, as described in section\ref{section:backGroundTde} . If $d$ is chosen large enough, the reconstruction keeps the overall topology of the original attractor, which means that a periodic motion shows up as a closed loop. How to choose the individual parameters is a question on its own and will not be further explored in this thesis to limit complexity.\\
+As shown by \textcite{Takens}, the state space of a deterministic dynamical system can be reconstructed from a measured variable by adding delayed copies of it, as described in Section~\ref{section:backGroundTde}. If $d$ is chosen large enough, the reconstruction keeps the overall topology of the original attractor, which means that a periodic motion shows up as a closed loop. How to choose the individual parameters is a question on its own and will not be further explored in this thesis to limit complexity.\\
 The evaluation is therefore carried out with a fixed $\tau = 1$ following the original method. 
 \textcite[p.~1]{Supplemental_document} report that larger values of $\tau$ only make the point cloud thinner while the circular patterns remain,
 and conclude that the delay \enquote{does not provide beneficial effects for
 values greater than 1 in the case of vibrations}.
-This thesis builds on the work of \textcite{rakuschek2025visual}, takes their implementation \parencite{Supplemental_document} as the starting point and changes how the principal component analysis is computed, so that it can follow a signal that never ends.
+This thesis builds on the work of \textcite{rakuschek2025visual}, takes their implementation as the starting point and changes how the principal component analysis is computed, so that it can follow a signal that never ends.

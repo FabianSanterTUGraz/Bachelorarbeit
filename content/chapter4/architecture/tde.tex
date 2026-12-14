@@ -1,7 +1,7 @@
-\subsection{Time delay embedding}
-The time delay embedding maps the signals to vectors.  
+\subsection{Time Delay Embedding}
+The time delay embedding maps the samples in the sliding window to a sequence of vectors. If $x_t$ is the newest sample in the window, the embedding vector is:
 \begin{equation}
-\mathbf{z}_t = \begin{bmatrix}
+\mathbf{v}_t = \begin{bmatrix}
 x_t \\
 x_{t-\tau} \\
 x_{t-2\tau} \\
@@ -10,16 +10,9 @@ x_{t-(d-1)\tau}
 \end{bmatrix} 
 \label{eq:tde_definition}
 \end{equation}
-In this thesis a fixed size $\tau$ is used to simplify embedding vectors and to calculate with $d$ consecutive samples. Two successive vectors therefore share $d - 1$ values which results that a window of $W$ samples contains 
+In this thesis the time delay is fixed to $\tau = 1$, as in the reference implementation. Each embedding vector therefore consists of $d$ consecutive samples, and two successive vectors share $d - 1$ values. As a result, a window with $W$ samples contains 
 \begin{equation}
     N = W - d + 1
 \end{equation}
-embedding vectors. The embedding vector which ends at the position of the newest value. 
-\lstinputlisting[
-  language=C,
-  caption={Reading the embedding vector that ends at position \texttt{indexNewestValue} of the
-  sliding window.},
-  label={lst:embedding},
-  firstnumber=43, firstline=43, lastline=49
-]{content/codebase/AnomalyDetection.c}
+embedding vectors. For example, with $W = 20{,}480$ and $d=600$, one window contains $19{,}881$ embedding vectors. With each new sample, exactly one new vector is added.
  

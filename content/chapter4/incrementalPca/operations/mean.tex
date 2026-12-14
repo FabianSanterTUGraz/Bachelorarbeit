@@ -1,32 +1,31 @@
-\subsection{Mean computation and centering}
-Before applying principal component analysis the embedding vectors have to be centered which means that the mean is subtracted from them. In a continuous data stream this introduces new challenges because this mean is not stationary but adaptive along the computation. Recomputing it again from all vectors in the window would be wasted computational time. Instead the mean has to be updated step by step.
-The mean vector $\mu$ of the window is the average of the
+\subsection{Mean Computation and Centering}
+Before applying principal component analysis, the embedding vectors have to be centered, which means that the mean is subtracted from them. In a continuous data stream, this introduces a new challenge, because the mean is not fixed but changes with every new sample. Recomputing it from all vectors in the window would require a number of operations that grows with the window size. Instead, the mean is updated step by step.
+The mean vector $\mu$ of the window is the average of the $N$
 embedding vectors that are currently part of the window:
 \begin{equation}
-    \boldsymbol{\mu}_t = \frac{1}{N} \sum_{i=1}^{N} \mathbf{x}_i
+    \mu = \frac{1}{N} \sum_{i=1}^{N} v_i
     \label{eq:tde_mean}
 \end{equation}
-How to update the mean depends on the factor wether the window is already full. When starting the calculation the window is not full yet and every new embedding vector is simply added to the overall sum. The number of vectors grows with each step and the mean is updated as
+How to update the mean depends on whether the window is already full. When starting the calculation, the window is not full yet and every new embedding vector is simply added to the overall sum. The number of vectors grows with each step and the mean is updated as
 \begin{equation}
-    \boldsymbol{\mu}_n = \boldsymbol{\mu}_{n-1} + \frac{\mathbf{v}_n - \boldsymbol{\mu}_{n-1}}{n} .
+    \mu_n = \mu_{n-1} + \frac{v_n - \mu_{n-1}}{n}
     \label{eq:mean_filling}
 \end{equation}
-Since each embedding vector includes d consecutive samples the first vector ends at position $d -1$ of the current window and the last vector ends at position $W - 1$ this reveals that a window of size $W$ has to contain $N = W - d + 1$ embedding vectors.
-Every incoming vector replaces the oldest one which means that the mean only has to be corrected by the difference between the two:
+Once the window is full, it always contains $N = W - d + 1$ embedding vectors. Every incoming vector replaces the oldest one, which means that the mean only has to be corrected by the difference between the two:
 \begin{equation}
-\mu_{t+1} = \mu_t + \frac{x_{new} - x_{old}}{N}
-\label{eq:mean_update}
+    \mu_t = \mu_{t-1} + \frac{v_{\text{new}} - v_{\text{old}}}{N} 
+    \label{eq:mean_update}
 \end{equation}
-In both cases, full window and still filling window, passing over the $d$ entries of the vectors is sufficient to calculate the mean.
-Once the running mean is established it is assessed across different functions only then the time delay embedding vector is centered 
+In both cases, a full window and a still filling window, a single pass over the $d$ entries of the vectors is sufficient to update the mean.
+After the update, the new embedding vector is centered by subtracting the mean entry by entry. The resulting centered vector is denoted by $\tilde{v}_t$:
 \begin{equation}
-\tilde{\mathbf{z}}_t = \mathbf{z}_t - \boldsymbol{\mu} = 
-\begin{bmatrix}
-z_{t,1} - \mu \\
-z_{t,2} - \mu \\
-\vdots \\
-z_{t,d} - \mu
-\end{bmatrix}
-\label{eq:centering_vector}
+    \tilde{v}_t = v_t - \mu_t =
+    \begin{bmatrix}
+        v_{t,1} - \mu_{t,1} \\
+        v_{t,2} - \mu_{t,2} \\
+        \vdots \\
+        v_{t,d} - \mu_{t,d}
+    \end{bmatrix} 
+    \label{eq:centering_vector}
 \end{equation}
-Data centering translates the coordinate system origin to the sample mean vector $\mu_t$. This ensures that the resulting covariance matrix accurately captures variance relative to the center, rather than second-moment distortions introduced by a non-zero mean offset.
+Data centering translates the coordinate system origin to the sample mean vector $\mu_t$. This ensures that the resulting scatter matrix describes the spread of the data around its center and not its offset from the origin. 
